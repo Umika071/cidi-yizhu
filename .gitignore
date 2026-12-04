@@ -1,0 +1,30 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+.cache/
+
+# 密钥与本地配置（严禁提交）
+.env
+.env.*
+!.env.example
+*.key
+*.key.txt
+*token*.txt
+secret*
+temp/
+logs/
+*.log
+
+# 参赛材料与本地验证产物（含个人信息，不得公开）
+此地宜住-*
+*.docx
+*.pdf
+*.png
+*.jpg
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

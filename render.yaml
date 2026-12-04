@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: cidi-yizhu
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20.11.1
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEEPSEEK_BASE_URL
+        value: https://api.deepseek.com
+      - key: DEEPSEEK_MODEL
+        value: deepseek-chat
+      - key: AMAP_MCP_KEY
+        sync: false
+      - key: AMAP_WEB_KEY
+        sync: false
+      - key: AMAP_JS_KEY
+        sync: false
+      - key: AMAP_JS_SECURITY_CODE
+        sync: false
+      - key: AI_RATE_LIMIT_PER_MIN
+        value: "5"

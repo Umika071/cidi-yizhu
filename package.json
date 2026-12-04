@@ -1,0 +1,14 @@
+{
+  "name": "cidi-yizhu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "此地宜住 - 15分钟生活圈居住体检（高德探图者V2 参赛作品）",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {}
+}

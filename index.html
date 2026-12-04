@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>此地宜住 · 步行 15 分钟生活圈体检</title>
+<style>
+  :root {
+    --ink: #1F3864;
+    --ink-2: #44536b;
+    --line: #d7dee8;
+    --bg: #f4f6f9;
+    --ok: #1f7a4d;
+    --warn: #b8721a;
+    --bad: #b03a3a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: #1c1f24;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    font-size: 14px; line-height: 1.6;
+  }
+  header {
+    background: var(--ink); color: #fff; padding: 14px 20px;
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 19px; margin: 0; letter-spacing: 1px; }
+  header .sub { font-size: 12px; opacity: .82; }
+  .panel {
+    padding: 14px 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    background: #fff; border-bottom: 1px solid var(--line);
+  }
+  .panel input[type="text"] {
+    flex: 1 1 320px; min-width: 220px; padding: 9px 11px;
+    border: 1px solid var(--line); border-radius: 4px; font-size: 14px;
+  }
+  .panel select {
+    padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px; background: #fff;
+  }
+  button {
+    padding: 9px 18px; border: 0; border-radius: 4px; font-size: 14px;
+    background: var(--ink); color: #fff; cursor: pointer;
+  }
+  button.ghost { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  main { display: flex; gap: 14px; padding: 14px 20px 28px; align-items: flex-start; flex-wrap: wrap; }
+  #mapWrap { flex: 1 1 560px; min-width: 320px; }
+  #map { width: 100%; height: 560px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #e9edf2; }
+  aside { flex: 0 1 420px; min-width: 300px; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    padding: 14px; margin-bottom: 12px;
+  }
+  .card h2 { font-size: 14px; margin: 0 0 10px; color: var(--ink); }
+  #status { font-size: 12.5px; color: var(--ink-2); min-height: 20px; }
+  #status.err { color: var(--bad); }
+  .score-big { font-size: 40px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+  .score-big small { font-size: 13px; font-weight: 400; color: var(--ink-2); margin-left: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { border: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; }
+  th { background: #eaf1f7; color: var(--ink); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 11.5px; line-height: 18px; }
+  .tag.ok { background: #e6f4ec; color: var(--ok); }
+  .tag.warn { background: #fdf1e0; color: var(--warn); }
+  .tag.bad { background: #fbe9e9; color: var(--bad); }
+  ul.deg { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); }
+  .legend { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .meta { font-size: 12px; color: #6b7688; }
+  .amap-marker-label { border: 0; background: #fff; padding: 2px 5px; font-size: 11px; border-radius: 3px; color: var(--ink); }
+
+  /* ——— AI 居住诊断 ——— */
+  #aiBox { font-size: 12.5px; color: var(--ink-2); }
+  #aiStatus { font-size: 12px; color: #6b7688; }
+  #aiStatus.err { color: var(--bad); }
+  .ai-headline { font-size: 15px; font-weight: 700; color: var(--ink); margin: 8px 0 6px; line-height: 1.4; }
+  .ai-summary { margin: 0 0 10px; line-height: 1.68; }
+  .ai-block { margin-bottom: 9px; }
+  .ai-block > b { display: block; font-size: 12px; color: var(--ink); margin-bottom: 4px; }
+  .ai-block ul { margin: 0; padding-left: 17px; line-height: 1.6; }
+  .ai-block li { margin-bottom: 3px; }
+  .ai-act { border-left: 2px solid #cfe0d6; padding-left: 9px; margin-bottom: 7px; }
+  .ai-act b { color: var(--ink); }
+  .ai-tools { margin-top: 9px; padding-top: 8px; border-top: 1px dashed #e2e7ee; font-size: 11.5px; color: #7b8595; line-height: 1.6; word-break: break-all; }
+  .ai-tools i { font-style: normal; color: #2E7D5B; }
+  .map-fallback {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding: 28px 32px;
+    background: repeating-linear-gradient(45deg, #f6f8f7, #f6f8f7 12px, #eef2f0 12px, #eef2f0 24px);
+    color: #33443c;
+  }
+  .map-fallback-title { font-weight: 600; color: #7a5b1e; margin-bottom: 4px; }
+  .map-fallback-row { font-size: 13px; line-height: 1.7; color: #4a5a52; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>此地宜住</h1>
+  <span class="sub">步行 15 分钟生活圈体检 · 12 方位二分法等时圈 · 五维评分</span>
+</header>
+
+<section class="panel">
+  <input id="address" type="text" placeholder="输入候选住址，例如：上海市徐汇区漕溪北路 100 号" value="上海市徐汇区漕溪北路100号">
+  <select id="persona">
+    <option value="general">通用（单身/无特殊需求）</option>
+    <option value="family">有娃（0–12 岁儿童）</option>
+    <option value="elder">有老人（60 岁以上同住）</option>
+    <option value="pet">养宠物</option>
+    <option value="commuter">通勤族（每日跨区通勤）</option>
+  </select>
+  <button id="run">开始体检</button>
+  <button id="clear" class="ghost">清除缓存</button>
+</section>
+
+<main>
+  <div id="mapWrap">
+    <div id="map"></div>
+    <div class="legend">
+      <i style="background:#1F3864"></i>中心点
+      <i style="background:#2E7D5B;margin-left:12px"></i>正常探测点
+      <i style="background:#b03a3a;margin-left:12px"></i>降级 / 不可达方位
+      <i style="background:#2E7D5B;opacity:.22;margin-left:12px"></i>可达多边形（等时圈）
+    </div>
+  </div>
+
+  <aside>
+    <div class="card">
+      <h2>体检进度</h2>
+      <div id="status">等待开始。首次体检约需 60~75 次高德请求，24 小时内重复查询直接命中缓存。</div>
+    </div>
+
+    <div class="card">
+      <h2>居住便利度总分</h2>
+      <div class="score-big" id="total">—<small>/ 100</small></div>
+      <div class="meta" id="personaLabel">画像：通用</div>
+      <div class="meta" id="meta"></div>
+    </div>
+
+    <div class="card">
+      <h2>五维评分明细（D 可达性 / N 数量 / V 多样性）</h2>
+      <table id="dimTable">
+        <thead>
+          <tr><th>设施类别</th><th>最近设施步行</th><th>D</th><th>圈内数量</th><th>N</th><th>子类</th><th>V</th><th>单维得分</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="8" style="color:#8a94a4">尚未体检</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>降级方位标注</h2>
+      <div id="degraded">—</div>
+    </div>
+
+    <div class="card">
+      <h2>AI 居住诊断（DeepSeek + 高德 MCP）</h2>
+      <div id="aiBox">
+        <div id="aiStatus">完成一次体检后自动生成。AI 会先检索短板类别的真实设施，再给出结论。</div>
+        <div id="aiContent"></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script src="./api.js"></script>
+<script>
+(function () {
+  var map = null;
+  var overlays = [];
+  var lastResult = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var statusEl = $('status');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function setStatus(text, isErr) {
+    statusEl.textContent = text;
+    statusEl.className = isErr ? 'err' : '';
+  }
+
+  function clearOverlays() {
+    if (map && overlays.length) map.remove(overlays);
+    overlays = [];
+  }
+
+  function initMap() {
+    return Yizhu.loadAMap().then(function (AMap) {
+      map = new AMap.Map('map', { zoom: 15, center: [121.437, 31.183], viewMode: '2D' });
+      map.addControl(new AMap.Scale());
+      map.addControl(new AMap.ToolBar({ position: { top: '12px', right: '12px' } }));
+      return map;
+    });
+  }
+
+  /** 地图不可用时的兜底：用文字给出等时圈概况，保证体检结果可读 */
+  function renderMapFallback(result) {
+    var el = $('map');
+    if (!el) return;
+    var fp = result.footprint;
+    var ds = fp.azimuths.map(function (a) { return a.distance; }).filter(function (d) { return d > 0; });
+    var min = ds.length ? Math.min.apply(null, ds) : 0;
+    var max = ds.length ? Math.max.apply(null, ds) : 0;
+    var eq = fp.azimuths.filter(function (a) { return a.feasible && !a.degraded; }).length;
+    el.innerHTML =
+      '<div class="map-fallback">' +
+      '<div class="map-fallback-title">地图未启用（JS API Key 未配置或加载失败），等时圈以数据呈现</div>' +
+      '<div class="map-fallback-row">体检中心：' + esc(fp.center.formatted || result.address) + '</div>' +
+      '<div class="map-fallback-row">12 方位步行可达半径：最远 ' + Math.round(max) + ' 米 / 最近 ' +
+      Math.round(min) + ' 米，其中 ' + eq + ' 个方位在 15 分钟圈内</div>' +
+      '<div class="map-fallback-row">五类配套评分见右侧明细，AI 诊断照常生成。</div>' +
+      '</div>';
+  }
+
+  /** 绘制：可达多边形 + 12 个方位探测点 + 中心点 + 降级标注 */
+  function render(result) {
+    var AMap = window.AMap;
+    clearOverlays();
+    // 地图只是可视化层：JS API Key 未配置或加载失败时，体检结果照常展示
+    if (!AMap) return renderMapFallback(result);
+    var fp = result.footprint;
+    var path = fp.polygon.map(function (p) { return [p.lng, p.lat]; });
+
+    var polygon = new AMap.Polygon({
+      path: path,
+      strokeColor: '#2E7D5B',
+      strokeWeight: 2,
+      strokeOpacity: 0.9,
+      fillColor: '#2E7D5B',
+      fillOpacity: 0.18
+    });
+    overlays.push(polygon);
+
+    var centerMarker = new AMap.Marker({
+      position: [fp.center.lng, fp.center.lat],
+      title: result.address,
+      label: { content: '体检中心', direction: 'top' }
+    });
+    overlays.push(centerMarker);
+
+    fp.azimuths.forEach(function (a) {
+      var bad = a.degraded || !a.feasible;
+      var dot = new AMap.CircleMarker({
+        center: [a.point.lng, a.point.lat],
+        radius: 5,
+        strokeColor: bad ? '#b03a3a' : '#2E7D5B',
+        strokeWeight: 2,
+        strokeOpacity: 1,
+        fillColor: '#ffffff',
+        fillOpacity: bad ? 1 : 0.35
+      });
+      dot.setExtData({ azimuth: a.azimuth, info: a });
+      overlays.push(dot);
+
+      var ray = new AMap.Polyline({
+        path: [[fp.center.lng, fp.center.lat], [a.point.lng, a.point.lat]],
+        strokeColor: bad ? '#b03a3a' : '#7f8c9a',
+        strokeWeight: 1,
+        strokeStyle: bad ? 'dashed' : 'solid',
+        strokeOpacity: 0.75
+      });
+      overlays.push(ray);
+
+      if (bad) {
+        var tip = new AMap.Marker({
+          position: [a.point.lng, a.point.lat],
+          label: {
+            content: '不可达 · 回退 ' + Math.round(a.distance) + ' 米',
+            direction: 'bottom'
+          },
+          opacity: 0.95
+        });
+        overlays.push(tip);
+      }
+    });
+
+    map.add(overlays);
+    map.setFitView(overlays.filter(function (o) { return o instanceof AMap.Polygon; }), false, [60, 60, 60, 60]);
+  }
+
+  function renderScores(result) {
+    var scores = result.scores;
+    $('total').innerHTML = scores.total + '<small>/ 100</small>';
+    $('personaLabel').textContent = '画像：' + scores.persona;
+    $('meta').textContent = '请求 ' + result.meta.requests + ' 次 · 耗时 ' + (result.meta.elapsedMs / 1000).toFixed(1) + ' 秒 · 等时圈精度 ±' + Math.round(result.meta.precision) + ' 米 · ' + (result.meta.fromCache ? '命中 24 小时缓存' : '实时探测');
+
+    var tbody = $('dimTable').querySelector('tbody');
+    tbody.innerHTML = '';
+    Yizhu.CATEGORY_ORDER.forEach(function (k) {
+      var c = result.categories[k];
+      var w = scores.detail.filter(function (d) { return d.key === k; })[0];
+      var tr = document.createElement('tr');
+      var walkText = c.nearest
+        ? (c.nearest.duration === null ? '—' : (c.nearest.duration + ' 秒' + (c.nearest.estimated ? '（估算）' : '')))
+        : '圈内无设施';
+      tr.innerHTML =
+        '<td>' + c.name + '<div class="meta">权重 ' + w.weight.toFixed(2) + '</div></td>' +
+        '<td>' + walkText + '</td>' +
+        '<td class="num">' + c.D.toFixed(2) + '</td>' +
+        '<td class="num">' + c.count + ' / ' + c.refCount + '</td>' +
+        '<td class="num">' + c.N.toFixed(2) + '</td>' +
+        '<td class="num">' + c.covered + ' / ' + c.refSubTypes + '</td>' +
+        '<td class="num">' + c.V.toFixed(2) + '</td>' +
+        '<td class="num"><b>' + c.score.toFixed(1) + '</b></td>';
+      tbody.appendChild(tr);
+    });
+
+    var deg = result.footprint.azimuths.filter(function (a) { return a.degraded || !a.feasible; });
+    var box = $('degraded');
+    if (!deg.length) {
+      box.innerHTML = '<span class="tag ok">12 个方位全部正常</span>';
+    } else {
+      var html = '<span class="tag ' + (result.footprint.degradedCount ? 'warn' : 'ok') + '">降级方位 ' +
+        result.footprint.degradedCount + ' 个 / 共 12 个</span>';
+      html += '<ul class="deg">';
+      deg.forEach(function (a) {
+        html += '<li>方位 ' + a.azimuth + '°：' + (a.reason || '该方位探测失败，已回退') +
+          '（边界 ' + Math.round(a.distance) + ' 米）</li>';
+      });
+      html += '</ul>';
+      box.innerHTML = html;
+    }
+  }
+
+  /* ——— AI 居住诊断：只上传评分事实，不足包传 POI 明细；密钥全部留在服务端 ——— */
+  function slimResult(result) {
+    var cats = {};
+    Yizhu.CATEGORY_ORDER.forEach(function (k) {
+      var c = result.categories[k];
+      if (!c) return;
+      cats[k] = {
+        name: c.name, D: c.D, N: c.N, V: c.V, count: c.count, refCount: c.refCount,
+        covered: c.covered, refSubTypes: c.refSubTypes, score: c.score,
+        nearest: c.nearest ? {
+          name: c.nearest.name, distance: c.nearest.distance,
+          duration: c.nearest.duration, estimated: !!c.nearest.estimated
+        } : null
+      };
+    });
+    return {
+      address: result.address,
+      center: { lng: result.center.lng, lat: result.center.lat, formatted: result.center.formatted },
+      footprint: {
+        precision: result.footprint.precision,
+        degradedCount: result.footprint.degradedCount,
+        azimuths: (result.footprint.azimuths || []).map(function (a) {
+          return { azimuth: a.azimuth, distance: a.distance, degraded: !!a.degraded, feasible: !!a.feasible, reason: a.reason || null };
+        })
+      },
+      categories: cats,
+      scores: {
+        total: result.scores.total, persona: result.scores.persona, personaKey: result.scores.personaKey,
+        detail: result.scores.detail.map(function (d) { return { key: d.key, weight: d.weight, score: d.score }; })
+      },
+      meta: {
+        precision: result.meta.precision, degradedCount: result.meta.degradedCount,
+        requests: result.meta.requests, fromCache: result.meta.fromCache
+      }
+    };
+  }
+
+  function aiStatus(text, isErr) {
+    var el = $('aiStatus');
+    el.textContent = text;
+    el.className = isErr ? 'err' : '';
+  }
+
+  function renderAI(data) {
+    var d = data.diagnosis;
+    var html = '<div class="ai-headline">' + esc(d.headline) + '</div>';
+    html += '<p class="ai-summary">' + esc(d.summary) + '</p>';
+
+    if (d.strengths && d.strengths.length) {
+      html += '<div class="ai-block"><b>优势</b><ul>' + d.strengths.map(function (s) {
+        return '<li>' + esc(s.label) + '：' + esc(s.text) + '</li>';
+      }).join('') + '</ul></div>';
+    }
+    if (d.gaps && d.gaps.length) {
+      html += '<div class="ai-block"><b>短板</b><ul>' + d.gaps.map(function (s) {
+        return '<li>' + esc(s.label) + '：' + esc(s.text) + '</li>';
+      }).join('') + '</ul></div>';
+    }
+    if (d.personaFit) html += '<div class="ai-block"><b>画像匹配</b><div>' + esc(d.personaFit) + '</div></div>';
+    if (d.actions && d.actions.length) {
+      html += '<div class="ai-block"><b>行动建议</b>' + d.actions.map(function (a, i) {
+        return '<div class="ai-act"><b>' + (i + 1) + '. ' + esc(a.title) + '</b><br>' + esc(a.detail) + '</div>';
+      }).join('') + '</div>';
+    }
+
+    var tools = (data.tools || []).map(function (t) { return t.name; });
+    if (tools.length) {
+      html += '<div class="ai-tools">AI 实查高德 MCP <i>' + tools.length + '</i> 次：' +
+        tools.map(function (n, i) { return (i ? ' → ' : '') + esc(n); }).join('') +
+        '（模型 ' + esc(data.model || 'deepseek-chat') + '，' + data.elapsedMs + ' ms，' +
+        (data.usage ? data.usage.total_tokens : 0) + ' tokens）</div>';
+    } else {
+      html += '<div class="ai-tools">本次未触发工具调用（模型 ' + esc(data.model || 'deepseek-chat') +
+        '，' + data.elapsedMs + ' ms，' + (data.usage ? data.usage.total_tokens : 0) + ' tokens）</div>';
+    }
+    $('aiContent').innerHTML = html;
+  }
+
+  var aiSeq = 0;
+  function runAI(result, persona) {
+    var mySeq = ++aiSeq;
+    var content = $('aiContent');
+    content.innerHTML = '';
+    if (location.protocol === 'file:') {
+      aiStatus('当前以本地文件方式打开页面，AI 诊断需要通过 node server.mjs 启动后访问 http://localhost:8787', true);
+      return;
+    }
+    aiStatus('AI 正在复核短板并检索周边真实设施，约 10-20 秒…');
+
+    fetch('/api/ai-diagnose', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ address: result.address, persona: persona, result: slimResult(result) })
+    }).then(function (res) {
+      return res.json().then(function (body) { return { ok: res.ok, status: res.status, body: body }; });
+    }).then(function (r) {
+      if (mySeq !== aiSeq) return;
+      if (!r.ok || !r.body.ok) {
+        var msg = (r.body && (r.body.error || r.body.message)) || ('HTTP ' + r.status);
+        aiStatus('AI 诊断未完成：' + msg, true);
+        return;
+      }
+      aiStatus('已完成，以下结论由 AI 结合实查设施给出。');
+      renderAI(r.body);
+    }).catch(function (e) {
+      if (mySeq !== aiSeq) return;
+      aiStatus('AI 诊断请求失败：' + e.message, true);
+    });
+  }
+
+  function run() {
+    var address = $('address').value.trim();
+    if (!address) return setStatus('请先输入地址', true);
+    var persona = $('persona').value;
+    $('run').disabled = true;
+    setStatus('正在解析地址…');
+
+    initMap()
+      .catch(function (err) {
+        // 地图失败不影响核心体检：空间计算全部走 Web 服务 REST 接口
+        setStatus('地图未启用（' + err.message + '），继续执行体检…');
+        return null;
+      })
+      .then(function () {
+        return Yizhu.analyze(address, persona, {
+          useCache: true,
+          onProgress: function (stage, payload) {
+            if (stage === 'geocoded') {
+              setStatus('已定位：' + payload.formatted + '，开始 12 方位并发探测…');
+            } else if (stage === 'probe') {
+              setStatus('方位 ' + payload.azimuth + '° 第 ' + payload.attempt + ' 次探测：' +
+                (payload.ok ? Math.round(payload.distance) + ' 米 → ' + Math.round(payload.duration) + ' 秒'
+                  : '失败（' + payload.message + '）'));
+            } else if (stage === 'footprint') {
+              setStatus('等时圈完成（降级 ' + payload.degradedCount + ' 个方位），正在统计五类设施…');
+            } else if (stage === 'cache-hit') {
+              setStatus('命中 24 小时缓存，直接复用上次探测结果');
+            }
+          }
+        });
+      })
+      .then(function (result) {
+        lastResult = result;
+        render(result);
+        renderScores(result);
+        setStatus('体检完成。');
+        runAI(result, persona);
+      })
+      .catch(function (err) {
+        setStatus('体检失败：' + err.message, true);
+      })
+      .then(function () { $('run').disabled = false; });
+  }
+
+  $('run').addEventListener('click', run);
+  $('address').addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
+
+  // 切换画像：不重新请求，直接复用已测量的单维得分
+  $('persona').addEventListener('change', function () {
+    if (!lastResult) return;
+    Yizhu.rescore(lastResult, this.value);
+    renderScores(lastResult);
+    setStatus('已切换画像，评分基于同一份测量数据重算。');
+    aiSeq++;
+    $('aiContent').innerHTML = '';
+    aiStatus('画像已切换，评分权重已变化。点击「重新体检」可让 AI 按新画像重新诊断。');
+  });
+
+  $('clear').addEventListener('click', function () {
+    try {
+      Object.keys(localStorage)
+        .filter(function (k) { return k.indexOf(Yizhu.CONFIG.CACHE_KEY_PREFIX) === 0; })
+        .forEach(function (k) { localStorage.removeItem(k); });
+      setStatus('已清除 24 小时缓存。');
+    } catch (e) { setStatus('清除失败：' + e.message, true); }
+  });
+
+  initMap().catch(function (err) { setStatus(err.message, true); });
+})();
+</script>
+</body>
+</html>

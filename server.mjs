@@ -1,10 +1,12 @@
 /**
- * 此地宜住 · 本地/线上服务器（零依赖）
+ * 此地宜住 · 本地开发服务器（零依赖，仅供本地跑通与验收）
  *
- * 职责：
- * 1. 静态托管作品页面（index.html / api.js / ai-agent.mjs 等）。
- * 2. 在服务端把高德与 DeepSeek 的密钥注入页面，仓库内不保存任何真实 Key。
- * 3. 暴露 POST /api/ai-diagnose，供前端发起 AI 居住诊断。
+ * 线上由 Vercel 托管：public/ 走静态资源，api/*.js 走 Serverless Function。
+ * 本文件在本地复刻同样的三条路由，保证「本地版与线上版行为一致」：
+ *   GET  /api/config       运行时下发高德 Key（线上由 api/config.js 提供）
+ *   GET  /api/health       健康检查
+ *   POST /api/ai-diagnose  AI 居住诊断（线上由 api/ai-diagnose.js 提供）
+ *   其余 GET 路径          静态托管 public/ 目录
  *
  * 启动：
  *   set DEEPSEEK_API_KEY=sk-xxx
@@ -15,7 +17,7 @@
  *   node server.mjs
  *
  * 环境变量：
- *   PORT                 默认 8787
+ *   PORT                  默认 8787
  *   AI_RATE_LIMIT_PER_MIN 单 IP 每分钟 AI 诊断上限，默认 5
  */
 
@@ -23,9 +25,10 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { diagnose } from './ai-agent.mjs';
+import { diagnose } from './lib/ai-agent.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const STATIC_ROOT = path.join(ROOT, 'public');
 const PORT = Number(process.env.PORT || 8787);
 const RATE_LIMIT = Number(process.env.AI_RATE_LIMIT_PER_MIN || 5);
 const BODY_LIMIT = 512 * 1024;
@@ -42,14 +45,6 @@ const MIME = {
   '.ico': 'image/x-icon',
   '.md': 'text/plain; charset=utf-8',
 };
-
-/** 密钥注入：只替换页面占位符，Key 永远来自环境变量 */
-function injectKeys(content) {
-  return content
-    .replaceAll('__AMAP_KEY__', process.env.AMAP_JS_KEY || '')
-    .replaceAll('__AMAP_SECURITY_CODE__', process.env.AMAP_JS_SECURITY_CODE || '')
-    .replaceAll('__AMAP_WEB_KEY__', process.env.AMAP_WEB_KEY || '');
-}
 
 const hits = new Map();
 function rateLimited(ip) {
@@ -95,25 +90,21 @@ async function readBody(req) {
 
 async function serveStatic(req, res, urlPath) {
   const rel = decodeURIComponent(urlPath === '/' ? '/index.html' : urlPath);
-  // 防目录穿越：解析后必须仍在 ROOT 内
-  const target = path.resolve(ROOT, '.' + rel);
-  if (!target.startsWith(ROOT)) {
+  const target = path.resolve(STATIC_ROOT, '.' + rel);
+  // 防目录穿越：解析后必须仍在 public/ 内
+  if (!target.startsWith(STATIC_ROOT)) {
     res.writeHead(403).end('forbidden');
     return;
   }
-  // 内部与密钥文件一律不对外
   const base = path.basename(target);
-  if (base.endsWith('.key') || base.endsWith('.key.txt') || base === 'server.mjs' || base.startsWith('.')) {
+  if (base.endsWith('.key') || base.endsWith('.key.txt') || base.startsWith('.')) {
     res.writeHead(404).end('not found');
     return;
   }
 
   try {
     const ext = path.extname(target).toLowerCase();
-    let buf = await fs.readFile(target);
-    if (ext === '.html' || ext === '.js' || ext === '.mjs') {
-      buf = Buffer.from(injectKeys(buf.toString('utf8')), 'utf8');
-    }
+    const buf = await fs.readFile(target);
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Content-Length': buf.length,
@@ -127,6 +118,20 @@ async function serveStatic(req, res, urlPath) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+
+  // 与线上 api/config.js 返回结构完全一致
+  if (url.pathname === '/api/config') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      sendJSON(res, 405, { ok: false, error: '仅支持 GET' });
+      return;
+    }
+    sendJSON(res, 200, {
+      jsKey: process.env.AMAP_JS_KEY || '',
+      securityCode: process.env.AMAP_JS_SECURITY_CODE || '',
+      webKey: process.env.AMAP_WEB_KEY || '',
+    });
+    return;
+  }
 
   if (url.pathname === '/api/health') {
     sendJSON(res, 200, {
@@ -156,13 +161,19 @@ const server = http.createServer(async (req, res) => {
       sendJSON(res, 400, { ok: false, error: `请求体解析失败：${err.message}` });
       return;
     }
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      sendJSON(res, 400, { ok: false, error: '请求体格式不正确：需要一个体检结果对象' });
+      return;
+    }
 
     const t0 = Date.now();
     const out = await diagnose(payload, {
       apiKey: process.env.DEEPSEEK_API_KEY,
       mcpKey: process.env.AMAP_MCP_KEY,
     });
-    console.log(`[ai-diagnose] ${payload?.address || '-'} ok=${out.ok} ${Date.now() - t0}ms tools=${out.tools?.length || 0}`);
+    console.log(
+      `[ai-diagnose] ${payload?.address || '-'} ok=${out.ok} ${Date.now() - t0}ms tools=${out.tools?.length || 0}`
+    );
     if (!out.ok) {
       console.error('[ai-diagnose] 失败：', out.error);
       sendJSON(res, 200, { ok: false, error: out.error, tools: out.tools || [] });
@@ -188,10 +199,10 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`此地宜住 服务已启动：http://localhost:${PORT}`);
+  console.log(`此地宜住 本地服务已启动：http://localhost:${PORT}`);
   console.log(
     `env -> deepseek:${Boolean(process.env.DEEPSEEK_API_KEY)} amapMcp:${Boolean(process.env.AMAP_MCP_KEY)} amapWeb:${Boolean(
       process.env.AMAP_WEB_KEY
-    )} amapJs:${Boolean(process.env.AMAP_JS_KEY)}`
+    )} amapJs:${Boolean(process.env.AMAP_JS_KEY)} securityCode:${Boolean(process.env.AMAP_JS_SECURITY_CODE)}`
   );
 });

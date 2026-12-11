@@ -1,0 +1,31 @@
+# 此地宜住 · Netlify 部署配置
+#
+# 站点形态：纯静态前端（public/）+ Functions v2 接口（netlify/functions/）
+# 前端沿用 Vercel 版代码，仍按 /api/config 与 /api/ai-diagnose 发请求，
+# 这里用 rewrite（status = 200，不是跳转）把路径映射到函数，前端代码零改动。
+
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  command = ""
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/api/config"
+  to = "/.netlify/functions/config"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/ai-diagnose"
+  to = "/.netlify/functions/ai-diagnose"
+  status = 200
+  force = true
+
+# 接口一律不缓存，避免 CDN 缓存住旧 Key 或旧诊断
+[[headers]]
+  for = "/api/*"
+  [headers.values]
+    Cache-Control = "no-store"

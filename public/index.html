@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3864'/%3E%3Cpath d='M32 12c-7.2 0-13 5.8-13 13 0 9.4 13 21 13 21s13-11.6 13-21c0-7.2-5.8-13-13-13z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='25' r='4.5' fill='%23ffffff'/%3E%3C/svg%3E">
 <title>此地宜住 · 步行 15 分钟生活圈体检</title>
 <style>
   :root {
@@ -174,6 +175,7 @@
 (function () {
   var map = null;
   var overlays = [];
+  var mapObserver = null;
   var lastResult = null;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -195,11 +197,71 @@
     overlays = [];
   }
 
+  /**
+   * 让地图画布尺寸与容器对齐。
+   * 地图实例创建时容器可能尚未完成布局，AMap 会拿到 0×0 画布并一直保持，
+   * 直到窗口尺寸变化才重新测量（表现为首屏灰底空白持续很久）。
+   */
+  function syncMapSize() {
+    if (!map || typeof map.resize !== 'function') return;
+    try {
+      map.resize();
+    } catch (e) {
+      // 尺寸同步失败只影响地图观感，不能影响体检结果展示
+    }
+  }
+
+  /** 容器首次拿到非零尺寸时立刻 resize，之后由 ResizeObserver 持续跟随 */
+  function watchMapSize() {
+    var el = $('map');
+    if (!el) return;
+    var sized = false;
+    var apply = function () {
+      if (!sized) {
+        if (!el.clientWidth || !el.clientHeight) return;
+        sized = true;
+      }
+      syncMapSize();
+    };
+    if (typeof ResizeObserver === 'function') {
+      if (mapObserver) { try { mapObserver.disconnect(); } catch (e) {} }
+      mapObserver = new ResizeObserver(apply);
+      try { mapObserver.observe(el); } catch (e) { mapObserver = null; }
+    }
+    // 双帧兜底：即使首次尺寸变化没触发 observer，也主动同步一次
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { requestAnimationFrame(apply); });
+    } else {
+      setTimeout(apply, 60);
+    }
+  }
+
+  /** 图层绘制完成后主动同步尺寸，等布局稳定后再执行 after（用于重新适配可视范围） */
+  function refreshMapView(after) {
+    if (!map) return;
+    syncMapSize();
+    var finish = function () {
+      syncMapSize();
+      if (typeof after === 'function') {
+        try { after(); } catch (e) {}
+      }
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () {
+        finish();
+        requestAnimationFrame(syncMapSize);
+      });
+    } else {
+      setTimeout(finish, 80);
+    }
+  }
+
   function initMap() {
     return Yizhu.loadAMap().then(function (AMap) {
       map = new AMap.Map('map', { zoom: 15, center: [121.437, 31.183], viewMode: '2D' });
       map.addControl(new AMap.Scale());
       map.addControl(new AMap.ToolBar({ position: { top: '12px', right: '12px' } }));
+      watchMapSize();
       return map;
     });
   }
@@ -286,7 +348,14 @@
     });
 
     map.add(overlays);
-    map.setFitView(overlays.filter(function (o) { return o instanceof AMap.Polygon; }), false, [60, 60, 60, 60]);
+    var fitTargets = overlays.filter(function (o) { return o instanceof AMap.Polygon; });
+    var fitView = function () {
+      try { map.setFitView(fitTargets, false, [60, 60, 60, 60]); } catch (e) {}
+    };
+    // 先按真实容器尺寸同步画布，再适配可视范围，最后在布局稳定后补一次
+    syncMapSize();
+    fitView();
+    refreshMapView(fitView);
   }
 
   function renderScores(result) {

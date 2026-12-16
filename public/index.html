@@ -97,7 +97,9 @@
   }
   .map-fallback-title { font-weight: 600; color: #7a5b1e; margin-bottom: 4px; }
   .map-fallback-row { font-size: 13px; line-height: 1.7; color: #4a5a52; }
-</style>
+
+    .approx-warning{margin:10px 0;padding:10px 14px;border:1px solid #d48806;background:#fff7e6;color:#ad4e00;border-radius:6px;font-size:13px;line-height:1.6;font-weight:600}
+    </style>
 </head>
 <body>
 
@@ -363,6 +365,14 @@
     $('total').innerHTML = scores.total + '<small>/ 100</small>';
     $('personaLabel').textContent = '画像：' + scores.persona;
     $('meta').textContent = '请求 ' + result.meta.requests + ' 次 · 耗时 ' + (result.meta.elapsedMs / 1000).toFixed(1) + ' 秒 · 等时圈精度 ±' + Math.round(result.meta.precision) + ' 米 · ' + (result.meta.fromCache ? '命中 24 小时缓存' : '实时探测');
+    // 降级链路：distance 近似模式必须在报告显著位置标注（文档 4.2）
+    if (result.meta.approximate || (result.footprint && result.footprint.approximate)) {
+      var warn = document.createElement('div');
+      warn.className = 'approx-warning';
+      warn.textContent = '近似模式，仅供初筛：步行路径规划不可用，已改用高德直线距离测量（1.2 米/秒折算、900 秒反推边界），忽略路网绕行，等时圈按方位截断为近似形状。';
+      var metaEl = $('meta');
+      if (metaEl && metaEl.parentNode) metaEl.parentNode.insertBefore(warn, metaEl.nextSibling);
+    }
 
     var tbody = $('dimTable').querySelector('tbody');
     tbody.innerHTML = '';

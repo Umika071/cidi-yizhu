@@ -20,6 +20,11 @@
  * 等时圈口径：12 个方位（每 30°），单方位在 [50, 2000] 米区间做 4 次二分，
  * 以 900 秒为阈值逼近真实步行边界，精度约 ±122 米；探测失败自动回退到该方位
  * 最后一次成功的探测点，并标记为降级方位。
+ *
+ * 降级链路（文档 4.2）：步行路径规划不可用或配额耗尽时，全局转入 distance 近似模式——
+ *   12 个方位各用 1 次高德距离测量（v3/distance, type=0 直线距离）取直线距离，
+ *   按 1.2 米/秒折算步行时长，以 900 秒反推边界点，退化为按方位截断的星状近似，
+ *   并在报告中显著标注「近似模式，仅供初筛」。
  * ------------------------------------------------------------------
  */
 (function (global) {
@@ -45,7 +50,10 @@
     TIME_LIMIT_RETRY: 2,       // 限流类失败的重试次数（walking 内部消化）
     RETRY_DELAY_MS: 350,       // 重试间隔
     TIMEOUT_MS: 8000,          // 单次请求超时
-    WALK_SPEED_MPS: 1.15,      // 步行路径规划不可用时的直线距离折算速度，用于降级估算
+    WALK_SPEED_MPS: 1.2,       // 降级链路直线距离折算速度（米/秒），与方案文档 4.2 一致
+
+    // ——— 降级 ———
+    DISTANCE_FALLBACK: true,   // 步行规划不可用/配额耗尽时，启用高德 distance 近似降级
 
     // ——— 缓存 ———
     CACHE_KEY_PREFIX: 'cidi-yizhu:footprint:v2:', // v2：翻页口径上线，旧 v1 缓存（单页 25 条计分）自动失效
@@ -375,6 +383,10 @@
 
   /** 3.3 步行路径规划 v5：返回 { ok, duration, distance, info } */
   var RATE_LIMIT_CODES = { '10004': 1, '10019': 1, '10021': 1, '10029': 1 };
+  // 配额耗尽 / 服务不可用：重试无意义，直接触发 distance 降级
+  var QUOTA_EXHAUSTED_CODES = { '10019': 1, '10044': 1, '10045': 1, '10022': 1 };
+  // 全局降级标志：walking 判定不可用时置位，此后所有方位走 distance 近似
+  var walkUnavailable = false;
 
   /**
    * 步行路径规划。限流类失败（10004 QPS超限 / 10021 并发超限 / 10019 请求超限）
@@ -393,6 +405,11 @@
       var path = json.route && json.route.paths && json.route.paths[0];
       if (json.status !== '1' || !path) {
         var code = String(json.infocode || '');
+        if (QUOTA_EXHAUSTED_CODES[code]) {
+          walkUnavailable = true; // 配额耗尽/服务不可用：转入 distance 降级，不再重试
+          return { ok: false, duration: null, distance: null,
+                   info: json.info || '步行服务配额耗尽', fatal: true, rateLimited: false };
+        }
         if (RATE_LIMIT_CODES[code] && left > 0) {
           return new Promise(function (res) { setTimeout(res, CONFIG.RETRY_DELAY_MS); })
             .then(function () { return walking(origin, dest, left - 1); });
@@ -414,6 +431,27 @@
           .then(function () { return walking(origin, dest, left - 1); });
       }
       return { ok: false, duration: null, distance: null, info: '请求异常：' + err.message };
+    });
+  }
+
+  /** 3.3b 距离测量 v3/distance：返回两点直线距离（米），仅降级链路使用
+   *  · type=0 直线距离（球面两点距离），与文档「忽略路网绕行」的近似口径一致
+   *  · 走全局节流队列，避免与 walking / place 请求互相触发限流 */
+  function distanceWithKey(origin, dest) {
+    var url = 'https://restapi.amap.com/v3/distance?' + qs({
+      key: CONFIG.WEB_API_KEY,
+      origins: coordStr(origin),
+      destination: coordStr(dest),
+      type: 0
+    });
+    return schedule(function () { return getJSON(url); }).then(function (json) {
+      var first = json.results && json.results[0];
+      if (json.status !== '1' || !first || !isFinite(Number(first.distance))) {
+        return { ok: false, distance: null, info: json.info || '距离测量无结果' };
+      }
+      return { ok: true, distance: Number(first.distance), info: 'ok' };
+    }).catch(function (err) {
+      return { ok: false, distance: null, info: '请求异常：' + err.message };
     });
   }
 
@@ -502,6 +540,7 @@
    */
   function probeAzimuth(center, azimuth, options) {
     var opts = options || {};
+    if (opts.approxMode || walkUnavailable) return probeAzimuthApprox(center, azimuth, opts);
     var lo = CONFIG.R_MIN, hi = CONFIG.R_MAX;
     var lastFeasible = null;      // 最后一次「900 秒内」的探测点
     var lastProbe = null;         // 最后一次成功的探测点（不论是否超时）
@@ -514,6 +553,7 @@
       var mid = (lo + hi) / 2;
       var pt = destination(center, azimuth, mid);
       return walking(center, pt).then(function (res) {
+        if (walkUnavailable) return probeAzimuthApprox(center, azimuth, opts); // 探测途中触发降级
         if (!res.ok) {
           // 探测失败：收缩上界继续，同时记录失败，最终回退到最后一次可行点
           failures++;
@@ -572,6 +612,41 @@
     }
 
     return step(0);
+  }
+
+  /**
+   * 距离测量降级探测：walking 不可用/配额耗尽时，每个方位用 1 次高德 distance 取直线距离，
+   * 按 WALK_SPEED_MPS(1.2 m/s) 折算步行时长，以 WALK_SECONDS_LIMIT(900s) 反推边界点
+   * （方案文档 4.2 降级链路）。结果忽略路网绕行，按方位截断为星状近似，显式标注 approx。
+   */
+  function probeAzimuthApprox(center, azimuth, options) {
+    var opts = options || {};
+    var farPoint = destination(center, azimuth, CONFIG.R_MAX);
+    return distance(center, farPoint).then(function (res) {
+      if (opts.onStep) opts.onStep({ azimuth: azimuth, attempt: 1, ok: res.ok, approx: true, distance: res.distance });
+      var straight, source;
+      if (res.ok) { straight = res.distance; source = '高德距离测量'; }
+      else { straight = haversine(center, farPoint); source = '本地直线距离（distance 请求失败）'; }
+      var walkSec = straight / CONFIG.WALK_SPEED_MPS;
+      var boundary = walkSec <= CONFIG.WALK_SECONDS_LIMIT
+        ? straight
+        : CONFIG.WALK_SECONDS_LIMIT * CONFIG.WALK_SPEED_MPS; // 900 秒反推边界
+      boundary = Math.min(CONFIG.R_MAX, Math.max(CONFIG.R_MIN, boundary));
+      return {
+        azimuth: azimuth,
+        distance: Math.round(boundary),
+        point: destination(center, azimuth, boundary),
+        duration: Math.round(Math.min(walkSec, CONFIG.WALK_SECONDS_LIMIT)),
+        feasible: true,
+        degraded: true,
+        failures: 0,
+        flag: 'approx',
+        approx: true,
+        reason: '近似模式，仅供初筛：' + source + ' ' + Math.round(straight) + ' 米，按 ' +
+          CONFIG.WALK_SPEED_MPS + ' 米/秒折算 ' + Math.round(walkSec) + ' 秒，900 秒反推边界 ' +
+          Math.round(boundary) + ' 米'
+      };
+    });
   }
 
   /* ============================ 5. 12 方位等时圈 ============================ */
@@ -636,7 +711,8 @@
         maxRadius: maxR,
         minRadius: minR,
         meanRadius: list.reduce(function (a, r) { return a + r.distance; }, 0) / list.length,
-        precision: (CONFIG.R_MAX - CONFIG.R_MIN) / Math.pow(2, CONFIG.BISECT_ITERATIONS)
+        precision: (CONFIG.R_MAX - CONFIG.R_MIN) / Math.pow(2, CONFIG.BISECT_ITERATIONS),
+        approximate: !!(opts.approxMode || walkUnavailable)
       };
     });
   }
@@ -735,8 +811,9 @@
   /* ============================ 7. 缓存 ============================ */
 
   function cacheKey(center, extra) {
+    var mode = walkUnavailable ? 'approx' : 'exact'; // 近似结果与精确结果分键，避免互相污染
     return CONFIG.CACHE_KEY_PREFIX + [round(center.lng, 5), round(center.lat, 5),
-      CONFIG.WALK_SECONDS_LIMIT, CONFIG.BISECT_ITERATIONS, extra || ''].join('|');
+      CONFIG.WALK_SECONDS_LIMIT, CONFIG.BISECT_ITERATIONS, mode, extra || ''].join('|');
   }
 
   function cacheGet(key) {
@@ -771,6 +848,7 @@
     var opts = options || {};
     var t0 = Date.now();
     REQ_COUNTER.total = 0;
+    walkUnavailable = !!opts.approxMode; // 每次体检复位；显式 approxMode 强制走降级链路
     var fromCache = false;
 
     return geocode(address).then(function (center) {
@@ -784,6 +862,7 @@
       if (opts.onProgress) opts.onProgress('geocoded', center);
 
       return buildFootprint(center, {
+        approxMode: !!opts.approxMode,
         onStep: function (s) { if (opts.onProgress) opts.onProgress('probe', s); }
       }).then(function (footprint) {
         if (opts.onProgress) opts.onProgress('footprint', footprint);
@@ -792,7 +871,7 @@
           var categories = {};
           arr.forEach(function (c) { categories[c.key] = c; });
           var payload = { center: center, footprint: footprint, categories: categories };
-          cacheSet(key, payload);
+          cacheSet(cacheKey(center, 'footprint+scores'), payload); // 按实际模式(exact/approx)写入，避免污染
           return payload;
         });
       });
@@ -810,7 +889,8 @@
           elapsedMs: Date.now() - t0,
           precision: payload.footprint.precision,
           degradedCount: payload.footprint.degradedCount,
-          iterations: CONFIG.BISECT_ITERATIONS
+          iterations: CONFIG.BISECT_ITERATIONS,
+          approximate: !!payload.footprint.approximate
         }
       };
     });
@@ -843,6 +923,13 @@
     });
   }
 
+  function distance(origin, dest) {
+    return ensureConfig().then(function () {
+      if (!hasWebKey()) throw missingWebKeyError();
+      return distanceWithKey(origin, dest);
+    });
+  }
+
   function searchPlaces(center, radius, types) {
     return ensureConfig().then(function () {
       if (!hasWebKey()) throw missingWebKeyError();
@@ -860,11 +947,14 @@
     loadAMap: loadAMap,
     geocode: geocode,
     walking: walking,
+    distance: distance,
     searchPlaces: searchPlaces,
     // 算法
     destination: destination,
     pointInPolygon: pointInPolygon,
     probeAzimuth: probeAzimuth,
+    probeAzimuthApprox: probeAzimuthApprox,
+    isApprox: function () { return walkUnavailable; },
     buildFootprint: buildFootprint,
     scoreCategory: scoreCategory,
     totalScore: totalScore,

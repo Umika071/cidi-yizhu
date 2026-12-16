@@ -4,7 +4,7 @@
 > 用例：输入一个候选住址，程序自动生成该点的**步行 15 分钟等时圈**，并对 5 类生活设施做**五维线性评分**，按 5 类家庭画像输出居住便利度总分。
 
 > 线上体验地址：`https://cidi-yizhu.netlify.app`
-> 代码仓库：`https://github.com/Umika071/cidi-yizhu`（生产分支 `main`，push 后自动构建部署；当前生产 commit `60c0c2e`，2026-12-11）
+> 代码仓库：`https://github.com/Umika071/cidi-yizhu`（生产分支 `main`，push 后自动构建部署；当前生产 commit `58900aa`，2026-12-16）
 
 ---
 
@@ -162,7 +162,7 @@ Total   = Σ(画像权重_i × Score_c_i)
 | 某次探测失败（无步行路线 / 超时 / 接口异常） | 收缩上界继续二分，最终取该方位**最后一次可行探测点**作为边界 | 该方位标记为降级，弹出标签「不可达 · 回退 N 米」，连线改红色虚线 |
 | 该方位 4 次探测全部失败或全部超 900 秒 | 回退到最小探测半径 50 米 | 同上，且 `reason` 写明「无可行步行路线」 |
 | 2000 米内仍可步行到达 | 边界按上界截断 | `flag = 'clamped'`，报告中提示 |
-| 最近设施步行规划失败 | 用直线距离 ÷ `WALK_SPEED_MPS`(1.15 m/s) 估算 | 表格时长后标注「（估算）」 |
+| 最近设施步行规划失败 | 用直线距离 ÷ `WALK_SPEED_MPS`(1.2 m/s) 估算 | 表格时长后标注「（估算）」 |
 
 降级方位不影响其他方位的探测结果，`footprint.degradedCount` 会汇总展示在当前面板「降级方位标注」卡片中。
 
@@ -260,7 +260,7 @@ Total   = Σ(画像权重_i × Score_c_i)
 | 托管平台 | Netlify（静态前端 `public/` + Netlify Functions v2，运行时 Node 22.x） |
 | 站点 ID | `a0e0712a-da16-4369-b053-d42901133e6d` |
 | 代码仓库 | `https://github.com/Umika071/cidi-yizhu`，生产分支 `main` |
-| 发布方式 | push 到 `main` 自动构建部署；当前生产 commit `60c0c2e`（2026-12-11） |
+| 发布方式 | push 到 `main` 自动构建部署；当前生产 commit `58900aa`（2026-12-16） |
 | 接口路由 | `netlify.toml` 以 rewrite（status 200）把 `/api/config`、`/api/ai-diagnose` 映射到 `/.netlify/functions/*`，前端代码零改动；`/api/*` 统一 `Cache-Control: no-store` |
 | 环境变量 | `AMAP_JS_KEY`、`AMAP_JS_SECURITY_CODE`、`AMAP_WEB_KEY`、`AMAP_MCP_KEY`、`DEEPSEEK_API_KEY`、`DEEPSEEK_BASE_URL`、`DEEPSEEK_MODEL`（均在 Netlify 后台配置，不进仓库） |
 

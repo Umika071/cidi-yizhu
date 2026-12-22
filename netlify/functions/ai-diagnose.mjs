@@ -7,8 +7,9 @@
 //   失败：{ ok: false, error, tools }
 //
 // 与 Vercel 版的关键差异：Netlify 免费计划的同步函数硬上限为 10s，
-// 因此这里给 diagnose 传 deadlineMs = 8000，让其内部按预算收敛，
-// 极端情况下退回本地规则解读，而不是把超时错误抛给前端。
+// 因此这里给 diagnose 传 deadlineMs = 6500（为冷启动与回写预留 3.5s），
+// 内部采用「MCP 事实实查前置 + LLM 单轮收敛」，极端情况下退回本地规则解读，
+// 而不是把超时错误抛给前端。
 //
 // 环境变量：
 //   DEEPSEEK_API_KEY      必填，缺失时返回可读提示（200，不抛 5xx）
@@ -20,8 +21,8 @@ import { diagnose } from '../../lib/ai-agent.mjs';
 const BODY_LIMIT = 512 * 1024;
 const RATE_LIMIT = Number(process.env.AI_RATE_LIMIT_PER_MIN || 5);
 const ADDRESS_MAX_LEN = 120;
-// Netlify 免费同步函数 10s，预留 2s 给回写与网络抖动
-const DEADLINE_MS = 8000;
+// Netlify 免费同步函数 10s，预留 3.5s 给冷启动、回写与网络抖动
+const DEADLINE_MS = 6500;
 
 const JSON_HEADERS = {
   'Content-Type': 'application/json; charset=utf-8',

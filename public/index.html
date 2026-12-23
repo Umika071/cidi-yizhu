@@ -324,6 +324,19 @@
   }
   .auto-run input { accent-color: var(--btn-bg); width: 14px; height: 14px; cursor: pointer; }
 
+  /* ——— 单址 / 双址模式切换 ——— */
+  .mode-tabs { flex: 1 1 100%; display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; width: fit-content; }
+  .mode-tabs button { padding: 5px 16px; font-size: 12.5px; border: 0; border-radius: 0; background: var(--card); color: var(--ink-2); }
+  .mode-tabs button.active { background: var(--btn-bg); color: var(--btn-fg); }
+  .panel-row { flex: 1 1 100%; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .addr-wrap.has-slot input[type="text"] { padding-left: 30px; }
+  .slot-tag {
+    position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%;
+    font-size: 11px; font-weight: 700; color: var(--btn-fg); background: var(--good); pointer-events: none;
+  }
+  .dual-b .slot-tag { background: var(--warn); }
+
   /* ——— 双址对比 ——— */
   .compare-bar {
     flex: 1 1 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -384,29 +397,57 @@
 </header>
 
 <section class="panel">
-  <label class="sr-only" for="address">候选住址</label>
-  <div class="addr-wrap">
-    <input id="address" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tipsList"
-           placeholder="输入候选住址，例如：上海市徐汇区漕溪北路 100 号" value="上海市徐汇区漕溪北路100号">
-    <button type="button" id="addrClear" class="addr-clear" title="清空地址" aria-label="清空地址" hidden>×</button>
-    <ul id="tipsList" class="tips-list" role="listbox" hidden></ul>
+  <div class="mode-tabs" role="tablist" aria-label="体检模式">
+    <button type="button" id="modeSingle" class="active" role="tab" aria-selected="true">单址体检</button>
+    <button type="button" id="modeCompare" role="tab" aria-selected="false">双址对比</button>
   </div>
-  <button type="button" id="locate" class="ghost locate-btn" title="使用当前位置">定位</button>
-  <label class="sr-only" for="persona">人群画像</label>
-  <select id="persona">
-    <option value="general">通用（单身/无特殊需求）</option>
-    <option value="family">有娃（0–12 岁儿童）</option>
-    <option value="elder">有老人（60 岁以上同住）</option>
-    <option value="pet">养宠物</option>
-    <option value="commuter">通勤族（每日跨区通勤）</option>
-  </select>
-  <button id="run">开始体检</button>
-  <button type="button" id="compareBtn" class="ghost" title="将当前结果作为地址 A，再体检第二个住址进行并排对比">双址对比</button>
-  <button id="cancel" class="ghost danger" hidden>取消体检</button>
-  <button id="clear" class="ghost">清除缓存</button>
-  <label class="auto-run" title="选中地址建议、定位成功或地址校验通过后立即开始体检">
-    <input type="checkbox" id="autoRun" checked>地址确定即体检
-  </label>
+  <div id="singleRow" class="panel-row">
+    <label class="sr-only" for="address">候选住址</label>
+    <div class="addr-wrap">
+      <input id="address" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tipsList"
+             placeholder="输入候选住址，例如：上海市徐汇区漕溪北路 100 号" value="上海市徐汇区漕溪北路100号">
+      <button type="button" id="addrClear" class="addr-clear" title="清空地址" aria-label="清空地址" hidden>×</button>
+      <ul id="tipsList" class="tips-list" role="listbox" hidden></ul>
+    </div>
+    <button type="button" id="locate" class="ghost locate-btn" title="使用当前位置">定位</button>
+  </div>
+  <div id="dualRow" class="panel-row" hidden>
+    <label class="sr-only" for="addressA">住址 A</label>
+    <div class="addr-wrap has-slot dual-a">
+      <span class="slot-tag" aria-hidden="true">A</span>
+      <input id="addressA" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tipsA"
+             placeholder="输入或定位住址 A，例如：上海市徐汇区漕溪北路 100 号" value="上海市徐汇区漕溪北路100号">
+      <button type="button" id="addrClearA" class="addr-clear" title="清空住址 A" aria-label="清空住址 A" hidden>×</button>
+      <ul id="tipsA" class="tips-list" role="listbox" hidden></ul>
+    </div>
+    <button type="button" id="locateA" class="ghost locate-btn" title="定位住址 A">定位</button>
+    <label class="sr-only" for="addressB">住址 B</label>
+    <div class="addr-wrap has-slot dual-b">
+      <span class="slot-tag" aria-hidden="true">B</span>
+      <input id="addressB" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tipsB"
+             placeholder="输入或定位住址 B，例如：上海市静安区南京西路 1000 号">
+      <button type="button" id="addrClearB" class="addr-clear" title="清空住址 B" aria-label="清空住址 B" hidden>×</button>
+      <ul id="tipsB" class="tips-list" role="listbox" hidden></ul>
+    </div>
+    <button type="button" id="locateB" class="ghost locate-btn" title="定位住址 B">定位</button>
+  </div>
+  <div class="panel-row">
+    <label class="sr-only" for="persona">人群画像</label>
+    <select id="persona">
+      <option value="general">通用（单身/无特殊需求）</option>
+      <option value="family">有娃（0–12 岁儿童）</option>
+      <option value="elder">有老人（60 岁以上同住）</option>
+      <option value="pet">养宠物</option>
+      <option value="commuter">通勤族（每日跨区通勤）</option>
+    </select>
+    <button id="run">开始体检</button>
+    <button type="button" id="compareBtn" class="ghost" title="切换到双址对比模式，并带入当前住址作为地址 A">双址对比</button>
+    <button id="cancel" class="ghost danger" hidden>取消体检</button>
+    <button id="clear" class="ghost">清除缓存</button>
+    <label class="auto-run" title="选中地址建议、定位成功或地址校验通过后立即开始体检">
+      <input type="checkbox" id="autoRun" checked>地址确定即体检
+    </label>
+  </div>
   <div id="compareBar" class="compare-bar" hidden>
     <span id="compareBarText"></span>
     <span class="cmp-actions">
@@ -513,16 +554,10 @@
   var infoWin = null;
   var pinnedInfo = false;
   var fitMapView = null;
-  var pendingCenter = null;
-  var tipsData = [];
-  var tipIndex = -1;
-  var tipTimer = null;
-  var tipSeq = 0;
-  var verifyTimer = null;
-  var verifySeq = 0;
+  var mode = 'single'; // 'single' | 'compare'
   var compareA = null;
   var compareB = null;
-  var compareMode = null; // 'B' 表示正在等待第二个住址体检完成
+  var compareMode = null;
 
   var THEME = (function () {
     var s = getComputedStyle(document.documentElement);
@@ -538,6 +573,19 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var statusEl = $('status');
+  function makeSlot(key, prefix, clearId, tipsId, locateId) {
+    return {
+      key: key,
+      input: $(prefix), clear: $(clearId), tips: $(tipsId), locate: $(locateId),
+      pendingCenter: null, tipsData: [], tipIndex: -1,
+      tipTimer: null, tipSeq: 0, verifyTimer: null, verifySeq: 0
+    };
+  }
+  var slots = {
+    single: makeSlot('single', 'address', 'addrClear', 'tipsList', 'locate'),
+    A: makeSlot('A', 'addressA', 'addrClearA', 'tipsA', 'locateA'),
+    B: makeSlot('B', 'addressB', 'addrClearB', 'tipsB', 'locateB')
+  };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
@@ -1215,25 +1263,40 @@
     body.innerHTML = head + table;
   }
 
-  function startCompare() {
-    if (running) return setStatus('正在体检中，请等待本轮结束后再发起双址对比。', true);
-    if (!lastResult) {
-      setStatus('请先完成一次住址体检，再点「双址对比」。', true);
-      addrEl.focus();
-      return;
+  function setMode(next) {
+    mode = next;
+    $('modeSingle').className = next === 'single' ? 'active' : '';
+    $('modeCompare').className = next === 'compare' ? 'active' : '';
+    $('modeSingle').setAttribute('aria-selected', next === 'single' ? 'true' : 'false');
+    $('modeCompare').setAttribute('aria-selected', next === 'compare' ? 'true' : 'false');
+    $('singleRow').hidden = next !== 'single';
+    $('dualRow').hidden = next !== 'compare';
+    $('compareBtn').hidden = next === 'compare';
+    $('run').textContent = next === 'compare' ? '开始双址体检' : '开始体检';
+    Object.keys(slots).forEach(function (k) { hideTips(slots[k]); });
+    if (next === 'single') {
+      setStatus('已切换到单址体检模式。');
+    } else {
+      setStatus('已切换到双址对比模式：填写或定位地址 A 与地址 B，' +
+        ($('autoRun').checked ? '两址确定后自动开始体检。' : '然后点击「开始双址体检」。'));
     }
-    compareA = snapshotResult(lastResult);
-    compareB = null;
-    compareMode = 'B';
-    clearTimeout(verifyTimer);
-    ++verifySeq;
-    hideTips();
-    addrEl.value = '';
-    pendingCenter = null;
-    $('addrClear').hidden = true;
-    renderCompare();
-    setStatus('已将「' + cmpAddr(compareA) + '」设为地址 A，请输入或定位第二个住址，确认后自动体检并生成对比。');
-    addrEl.focus();
+  }
+
+  function startCompare() {
+    if (running) return setStatus('正在体检中，请等待本轮结束后再切换模式。', true);
+    setMode('compare');
+    if (lastResult) {
+      var s = slots.A;
+      s.input.value = cmpAddr(lastResult);
+      s.clear.hidden = !s.input.value;
+      s.pendingCenter = lastResult.center
+        ? { lng: lastResult.center.lng, lat: lastResult.center.lat, formatted: cmpAddr(lastResult), level: '' }
+        : null;
+      setStatus('已带入当前住址作为地址 A，请填写或定位地址 B。');
+      slots.B.input.focus();
+    } else {
+      slots.A.input.focus();
+    }
   }
 
   function exitCompare() {
@@ -1241,26 +1304,27 @@
     compareB = null;
     compareMode = null;
     renderCompare();
-    setStatus('已结束双址对比。');
+    setStatus('已清除对比结果，可重新发起双址体检。');
   }
 
-  /** 地址校验：地址确认后写入 pendingCenter 供 analyze 复用；地址不对直接失败，不空跑 48 次探测 */
-  function resolveCenter(address) {
-    if (pendingCenter) return Promise.resolve(pendingCenter);
+  /** 地址校验：地址确认后写入槽位 pendingCenter 供 analyze 复用；地址不对直接失败，不空跑 48 次探测 */
+  function resolveCenter(s, address) {
+    if (s.pendingCenter) return Promise.resolve(s.pendingCenter);
     return Yizhu.geocode(address).then(function (center) {
       if (center.formatted && center.formatted !== address) {
-        $('address').value = center.formatted;
-        $('addrClear').hidden = false;
+        s.input.value = center.formatted;
+        s.clear.hidden = false;
       }
-      pendingCenter = center;
+      s.pendingCenter = center;
       return center;
     });
   }
 
   function run() {
     if (running) return; // P0-3：防重入（按钮 disabled + 输入框长按 Enter）
-    var address = $('address').value.trim();
-    if (!address) { $('address').focus(); return setStatus('请先输入地址', true); }
+    if (mode === 'compare') return runDual();
+    var address = slots.single.input.value.trim();
+    if (!address) { slots.single.input.focus(); return setStatus('请先输入地址', true); }
 
     cancelRequested = false;
     doneProbes = {};
@@ -1277,13 +1341,13 @@
         setStatus('地图未启用（' + err.message + '），继续执行体检…');
         return null;
       }),
-      resolveCenter(address)
+      resolveCenter(slots.single, address)
     ])
       .then(function () {
         checkCancel();
         return Yizhu.analyze(address, $('persona').value, {
           useCache: true,
-          center: pendingCenter,
+          center: slots.single.pendingCenter,
           onProgress: function (stage, payload) {
             checkCancel(); // 协作式取消：在下一阶段回调处中断 Promise 链
             if (stage === 'cache-hit') {
@@ -1319,12 +1383,6 @@
         setProgress(100, '体检完成');
         setStatus('体检完成。');
         runAI(result, $('persona').value);
-        if (compareMode === 'B') {
-          compareB = snapshotResult(result);
-          compareMode = null;
-          renderCompare();
-          setStatus('双址对比完成：已生成两个住址的并排对照。');
-        }
       })
       .catch(function (err) {
         hideProgress();
@@ -1337,7 +1395,7 @@
           var msg = err && err.message ? err.message : String(err);
           var addrBad = /地理编码|无结果/.test(msg);
           setStatus((addrBad ? '地址无法识别，请从下拉选择或检查后重试：' : '体检失败：') + msg, true);
-          if (addrBad) { $('address').focus(); $('address').select(); }
+          if (addrBad) { slots.single.input.focus(); slots.single.input.select(); }
           $('dimList').innerHTML = '<div class="dim-empty">体检失败，尚未生成结果</div>';
           $('dimTable').querySelector('tbody').innerHTML =
             '<tr><td colspan="8" class="dim-empty">体检失败，尚未生成结果</td></tr>';
@@ -1346,153 +1404,278 @@
       .then(function () { setRunning(false); });
   }
 
-  /* ——— P2：地址联想（高德输入提示）与定位 ——— */
-  var addrEl = $('address');
-  var tipsEl = $('tipsList');
+  /** 双址模式：一键依次体检地址 A、B，并生成并排对照报告 */
+  function runDual() {
+    if (running) return;
+    var sA = slots.A, sB = slots.B;
+    var addrA = sA.input.value.trim(), addrB = sB.input.value.trim();
+    if (!addrA || !addrB) {
+      setStatus('请填写或定位地址 A 与地址 B 后再开始双址体检。', true);
+      (addrA ? sB.input : sA.input).focus();
+      return;
+    }
+    if (addrA === addrB) {
+      setStatus('地址 A 与地址 B 相同，请更换其中一个住址。', true);
+      sB.input.focus();
+      return;
+    }
 
-  function hideTips() {
-    tipsEl.hidden = true;
-    tipsEl.innerHTML = '';
-    tipsData = [];
-    tipIndex = -1;
-    addrEl.setAttribute('aria-expanded', 'false');
+    cancelRequested = false;
+    doneProbes = {};
+    approxDetected = false;
+    compareA = null;
+    compareB = null;
+    compareMode = null;
+    setRunning(true);
+    resetResults();
+    renderCompare();
+    setProgress(2, '正在解析地址 A…');
+    setStatus('正在解析地址 A…');
+    $('progressBar').className = 'progress-bar';
+
+    var persona = $('persona').value;
+    var dualProbes = {};
+    function probeHandler(tag, offset) {
+      return function (stage, payload) {
+        checkCancel();
+        if (stage === 'cache-hit') {
+          setProgress(offset + 50, '地址 ' + tag + ' 命中缓存');
+          setStatus('地址 ' + tag + ' 命中 24 小时缓存，直接复用上次探测结果');
+        } else if (stage === 'geocoded') {
+          setProgress(offset + 3, '地址 ' + tag + ' 已定位，开始 12 方位探测');
+          setStatus('地址 ' + tag + ' 已定位：' + payload.formatted + '，开始 12 方位并发探测…');
+        } else if (stage === 'probe') {
+          if (payload.approx) approxDetected = true;
+          $('progressBar').className = approxDetected ? 'progress-bar approx' : 'progress-bar';
+          var key = tag + ':' + payload.azimuth + ':' + payload.attempt;
+          if (!dualProbes[key]) dualProbes[key] = true;
+          var count = Object.keys(dualProbes).length;
+          var total = (approxDetected ? 12 : 48) * 2;
+          setProgress(3 + 92 * Math.min(1, count / total),
+            '双址体检 · ' + tag + ' 12 方位探测（' + count + ' / ' + total + '）');
+          setStatus('地址 ' + tag + ' 方位 ' + payload.azimuth + '° 第 ' + payload.attempt + ' 次探测：' +
+            (payload.ok ? Math.round(payload.distance) + ' 米 → ' + Math.round(payload.duration) + ' 秒'
+              : '失败（' + payload.message + '）'));
+        } else if (stage === 'footprint') {
+          setProgress(offset + 43, '地址 ' + tag + ' 等时圈完成，统计五类设施');
+          setStatus('地址 ' + tag + ' 等时圈完成（降级 ' + payload.degradedCount + ' 个方位），正在统计五类设施…');
+        }
+      };
+    }
+
+    return initMap().catch(function (err) {
+      setStatus('地图未启用（' + err.message + '），继续执行体检…');
+      return null;
+    })
+      .then(function () { checkCancel(); return resolveCenter(sA, addrA); })
+      .then(function () {
+        checkCancel();
+        return Yizhu.analyze(addrA, persona, { useCache: true, center: sA.pendingCenter, onProgress: probeHandler('A', 0) });
+      })
+      .then(function (resA) {
+        checkCancel();
+        compareA = snapshotResult(resA);
+        setProgress(50, '地址 A 完成，开始地址 B');
+        setStatus('地址 A 体检完成（' + resA.scores.total + ' 分），开始体检地址 B…');
+        resetResults();
+      })
+      .then(function () { checkCancel(); return resolveCenter(sB, addrB); })
+      .then(function () {
+        checkCancel();
+        return Yizhu.analyze(addrB, persona, { useCache: true, center: sB.pendingCenter, onProgress: probeHandler('B', 50) });
+      })
+      .then(function (resB) {
+        checkCancel();
+        compareB = snapshotResult(resB);
+        lastResult = resB;
+        render(resB);
+        renderScores(resB);
+        setProgress(100, '双址体检完成');
+        setStatus('双址体检完成，已生成并排对照报告。');
+        runAI(resB, persona);
+        renderCompare();
+        var sec = $('compareSection');
+        if (sec && sec.scrollIntoView) setTimeout(function () { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120);
+      })
+      .catch(function (err) {
+        hideProgress();
+        if (err && err.message === CANCEL_SENTINEL) {
+          setStatus('已取消双址体检。');
+          $('dimList').innerHTML = '<div class="dim-empty">已取消，尚未体检</div>';
+          $('dimTable').querySelector('tbody').innerHTML =
+            '<tr><td colspan="8" class="dim-empty">已取消，尚未体检</td></tr>';
+        } else {
+          var msg = err && err.message ? err.message : String(err);
+          var addrBad = /地理编码|无结果/.test(msg);
+          setStatus((addrBad ? '地址无法识别，请从下拉选择或检查后重试：' : '双址体检失败：') + msg, true);
+          if (addrBad) {
+            var badInput = compareA ? sB.input : sA.input;
+            badInput.focus();
+            badInput.select();
+          }
+          $('dimList').innerHTML = '<div class="dim-empty">体检失败，尚未生成结果</div>';
+          $('dimTable').querySelector('tbody').innerHTML =
+            '<tr><td colspan="8" class="dim-empty">体检失败，尚未生成结果</td></tr>';
+        }
+      })
+      .then(function () { setRunning(false); });
   }
 
-  function showTipsLoading() {
-    tipsData = [];
-    tipIndex = -1;
-    tipsEl.innerHTML = '<li class="tips-item locating">正在检索地址…</li>';
-    tipsEl.hidden = false;
-    addrEl.setAttribute('aria-expanded', 'true');
+  /* ——— P2：地址联想（高德输入提示）与定位，支持单址 / A / B 三槽位 ——— */
+  function hideTips(s) {
+    s.tips.hidden = true;
+    s.tips.innerHTML = '';
+    s.tipsData = [];
+    s.tipIndex = -1;
+    s.input.setAttribute('aria-expanded', 'false');
   }
-
+  function showTipsLoading(s) {
+    s.tipsData = [];
+    s.tipIndex = -1;
+    s.tips.innerHTML = '<li class="tips-item locating">正在检索地址…</li>';
+    s.tips.hidden = false;
+    s.input.setAttribute('aria-expanded', 'true');
+  }
   function tipLabel(t) {
     return { main: t.name || '', sub: [t.district, t.address].filter(Boolean).join('') };
   }
-
-  function renderTips(list) {
-    tipsData = list;
-    tipIndex = -1;
-    tipsEl.innerHTML = '';
-    if (!list.length) { hideTips(); return; }
+  function renderTips(s, list) {
+    s.tipsData = list;
+    s.tipIndex = -1;
+    s.tips.innerHTML = '';
+    if (!list.length) { hideTips(s); return; }
     list.forEach(function (t, i) {
       var lb = tipLabel(t);
       var li = document.createElement('li');
       li.className = 'tips-item';
       li.setAttribute('role', 'option');
       li.innerHTML = '<b>' + esc(lb.main) + '</b>' + (lb.sub ? '<span>' + esc(lb.sub) + '</span>' : '');
-      li.addEventListener('mousedown', function (e) { e.preventDefault(); pickTip(i); });
-      tipsEl.appendChild(li);
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); pickTip(s, i); });
+      s.tips.appendChild(li);
     });
-    tipsEl.hidden = false;
-    addrEl.setAttribute('aria-expanded', 'true');
+    s.tips.hidden = false;
+    s.input.setAttribute('aria-expanded', 'true');
   }
-
-  function pickTip(i) {
-    var t = tipsData[i];
+  function pickTip(s, i) {
+    var t = s.tipsData[i];
     if (!t) return;
     var xy = String(t.location || '').split(',');
     var lb = tipLabel(t);
     var display = [t.district, lb.main, t.address].filter(Boolean).join('');
-    addrEl.value = display;
-    pendingCenter = (xy.length === 2 && !isNaN(Number(xy[0])) && !isNaN(Number(xy[1])))
+    s.input.value = display;
+    s.pendingCenter = (xy.length === 2 && !isNaN(Number(xy[0])) && !isNaN(Number(xy[1])))
       ? { lng: Number(xy[0]), lat: Number(xy[1]), formatted: display, level: '' }
       : null;
-    $('addrClear').hidden = false;
-    autoRunNow('已选择：' + display);
+    s.clear.hidden = false;
+    autoRunNow(s, '已选择：' + display);
   }
 
-  /** 地址确认后直接开始体检；关闭「地址确定即体检」时退回手动触发 */
-  function autoRunNow(reason) {
-    clearTimeout(tipTimer);
-    clearTimeout(verifyTimer);
-    hideTips();
+  /** 地址确认后触发体检；双址模式下两址均确定后一键体检 A 与 B */
+  function autoRunNow(s, reason) {
+    clearTimeout(s.tipTimer);
+    clearTimeout(s.verifyTimer);
+    hideTips(s);
     if (!$('autoRun').checked) {
-      setStatus(reason + '，点击「开始体检」即可。');
+      setStatus(reason + (mode === 'compare' ? '，点击「开始双址体检」即可。' : '，点击「开始体检」即可。'));
       return;
     }
     if (running) return setStatus('正在体检中，请等待本轮结束。');
+    if (mode === 'compare') {
+      if (slots.A.input.value.trim() && slots.B.input.value.trim()) {
+        setStatus(reason + '，两址已确定，自动开始双址体检…');
+        return runDual();
+      }
+      return setStatus(reason + '，请继续填写或定位另一住址。');
+    }
     setStatus(reason + '，自动开始体检…');
     run();
   }
 
-  /** 手输完整地址且联想无候选时，停顿后校验地址；确认有效即自动体检 */
-  function verifyAndRun() {
-    var kw = addrEl.value.trim();
-    if (!$('autoRun').checked || running || pendingCenter || kw.length < 2 || !tipsEl.hidden) return;
-    var mySeq = ++verifySeq;
+  /** 手输完整地址且联想无候选时，停顿后校验地址；确认有效即写入坐标并按需触发体检 */
+  function verifyAndRun(s) {
+    var kw = s.input.value.trim();
+    if (!$('autoRun').checked || running || s.pendingCenter || kw.length < 2 || !s.tips.hidden) return;
+    var mySeq = ++s.verifySeq;
     Yizhu.geocode(kw).then(function (center) {
-      if (mySeq !== verifySeq || addrEl.value.trim() !== kw || running) return;
-      pendingCenter = center;
-      if (center.formatted) { addrEl.value = center.formatted; $('addrClear').hidden = false; }
-      autoRunNow('地址已校验：' + center.formatted);
+      if (mySeq !== s.verifySeq || s.input.value.trim() !== kw || running) return;
+      s.pendingCenter = center;
+      if (center.formatted) { s.input.value = center.formatted; s.clear.hidden = false; }
+      autoRunNow(s, '地址已校验：' + center.formatted);
     }).catch(function () {
-      if (mySeq === verifySeq && addrEl.value.trim() === kw) {
+      if (mySeq === s.verifySeq && s.input.value.trim() === kw) {
         setStatus('地址无法识别，请从联想列表选择或补充门牌号。', true);
       }
     });
   }
 
-  function queryTips() {
-    var kw = addrEl.value.trim();
-    if (kw.length < 2) { hideTips(); return; }
-    var mySeq = ++tipSeq;
-    showTipsLoading();
+  function queryTips(s) {
+    var kw = s.input.value.trim();
+    if (kw.length < 2) { hideTips(s); return; }
+    var mySeq = ++s.tipSeq;
+    showTipsLoading(s);
     Yizhu.inputTips(kw).then(function (json) {
-      if (mySeq !== tipSeq) return;
-      if (json.status !== '1' || !json.tips) { hideTips(); return; }
+      if (mySeq !== s.tipSeq) return;
+      if (json.status !== '1' || !json.tips) { hideTips(s); return; }
       var list = json.tips.filter(function (t) {
         return t && typeof t.location === 'string' && t.location.indexOf(',') > 0;
       }).slice(0, 8);
-      renderTips(list);
+      renderTips(s, list);
     }).catch(function () {
-      if (mySeq === tipSeq) hideTips();
+      if (mySeq === s.tipSeq) hideTips(s);
     });
   }
 
-  function highlightTip(next) {
-    var items = tipsEl.querySelectorAll('.tips-item');
+  function highlightTip(s, next) {
+    var items = s.tips.querySelectorAll('.tips-item');
     if (!items.length) return;
-    tipIndex = (next + items.length) % items.length;
+    s.tipIndex = (next + items.length) % items.length;
     for (var i = 0; i < items.length; i++) {
-      items[i].className = 'tips-item' + (i === tipIndex ? ' active' : '');
+      items[i].className = 'tips-item' + (i === s.tipIndex ? ' active' : '');
     }
-    if (items[tipIndex].scrollIntoView) items[tipIndex].scrollIntoView({ block: 'nearest' });
+    if (items[s.tipIndex].scrollIntoView) items[s.tipIndex].scrollIntoView({ block: 'nearest' });
   }
 
-  addrEl.addEventListener('input', function () {
-    pendingCenter = null;
-    ++verifySeq;
-    $('addrClear').hidden = !addrEl.value;
-    clearTimeout(tipTimer);
-    tipTimer = setTimeout(queryTips, 260);
-    clearTimeout(verifyTimer);
-    verifyTimer = setTimeout(verifyAndRun, 1100);
-  });
-  addrEl.addEventListener('keydown', function (e) {
-    if (!tipsEl.hidden && tipsData.length) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); highlightTip(tipIndex + 1); return; }
-      if (e.key === 'ArrowUp') { e.preventDefault(); highlightTip(tipIndex - 1); return; }
-      if (e.key === 'Escape') { hideTips(); return; }
-      if (e.key === 'Enter' && tipIndex >= 0) { e.preventDefault(); pickTip(tipIndex); return; }
-    }
-    if (e.key === 'Enter') run();
-  });
-  addrEl.addEventListener('blur', function () { setTimeout(hideTips, 150); });
-  $('addrClear').addEventListener('click', function () {
-    addrEl.value = '';
-    pendingCenter = null;
-    ++verifySeq;
-    clearTimeout(verifyTimer);
-    $('addrClear').hidden = true;
-    hideTips();
-    addrEl.focus();
-    setStatus('请输入候选住址或从「定位」获取当前位置。');
+  Object.keys(slots).forEach(function (key) {
+    var s = slots[key];
+    s.input.addEventListener('input', function () {
+      s.pendingCenter = null;
+      ++s.verifySeq;
+      s.clear.hidden = !s.input.value;
+      clearTimeout(s.tipTimer);
+      s.tipTimer = setTimeout(function () { queryTips(s); }, 260);
+      clearTimeout(s.verifyTimer);
+      s.verifyTimer = setTimeout(function () { verifyAndRun(s); }, 1100);
+    });
+    s.input.addEventListener('keydown', function (e) {
+      if (!s.tips.hidden && s.tipsData.length) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); highlightTip(s, s.tipIndex + 1); return; }
+        if (e.key === 'ArrowUp') { e.preventDefault(); highlightTip(s, s.tipIndex - 1); return; }
+        if (e.key === 'Escape') { hideTips(s); return; }
+        if (e.key === 'Enter' && s.tipIndex >= 0) { e.preventDefault(); pickTip(s, s.tipIndex); return; }
+      }
+      if (e.key === 'Enter') {
+        if (mode === 'compare' && key !== 'single') runDual();
+        else run();
+      }
+    });
+    s.input.addEventListener('blur', function () { setTimeout(function () { hideTips(s); }, 150); });
+    s.clear.addEventListener('click', function () {
+      s.input.value = '';
+      s.pendingCenter = null;
+      ++s.verifySeq;
+      clearTimeout(s.verifyTimer);
+      s.clear.hidden = true;
+      hideTips(s);
+      s.input.focus();
+      setStatus('请输入候选住址或从「定位」获取当前位置。');
+    });
+    s.clear.hidden = !s.input.value;
   });
   document.addEventListener('click', function (e) {
-    if (!e.target.closest || !e.target.closest('.addr-wrap')) hideTips();
+    if (!e.target.closest || !e.target.closest('.addr-wrap')) {
+      Object.keys(slots).forEach(function (k) { hideTips(slots[k]); });
+    }
   });
-  $('addrClear').hidden = !addrEl.value;
 
   /* 定位：优先高德 Geolocation（GCJ-02），失败降级浏览器定位 + WGS84→GCJ-02 转换 */
   function wgs84ToGcj02(lng, lat) {
@@ -1523,69 +1706,82 @@
     };
   }
 
-  function applyLocated(lng, lat) {
+  function applyLocated(s, lng, lat) {
     lng = Number(lng); lat = Number(lat);
-    hideTips();
-    $('locate').classList.remove('loading');
-    $('locate').disabled = false;
+    hideTips(s);
+    s.locate.classList.remove('loading');
+    s.locate.disabled = false;
     Yizhu.regeo(lng, lat).then(function (json) {
       if (json.status !== '1' || !json.regeocode) throw new Error('逆地理编码无结果');
       var addr = json.regeocode.formatted_address || (lng.toFixed(6) + ',' + lat.toFixed(6));
-      addrEl.value = addr;
-      pendingCenter = { lng: lng, lat: lat, formatted: addr, level: '' };
-      $('addrClear').hidden = false;
-      autoRunNow('已定位到：' + addr);
+      s.input.value = addr;
+      s.pendingCenter = { lng: lng, lat: lat, formatted: addr, level: '' };
+      s.clear.hidden = false;
+      autoRunNow(s, '已定位到：' + addr);
     }).catch(function (err) {
-      addrEl.value = lng.toFixed(6) + ',' + lat.toFixed(6);
-      pendingCenter = { lng: lng, lat: lat, formatted: addrEl.value, level: '' };
-      $('addrClear').hidden = false;
-      autoRunNow('已获取坐标，但地址反查失败（' + err.message + '）');
+      s.input.value = lng.toFixed(6) + ',' + lat.toFixed(6);
+      s.pendingCenter = { lng: lng, lat: lat, formatted: s.input.value, level: '' };
+      s.clear.hidden = false;
+      autoRunNow(s, '已获取坐标，但地址反查失败（' + err.message + '）');
     });
   }
 
-  function browserLocate() {
+  function browserLocate(s) {
     if (!navigator.geolocation) {
-      $('locate').classList.remove('loading');
-      $('locate').disabled = false;
+      s.locate.classList.remove('loading');
+      s.locate.disabled = false;
       setStatus('当前浏览器不支持定位，请手动输入地址。', true);
       return;
     }
     navigator.geolocation.getCurrentPosition(function (pos) {
       var p = wgs84ToGcj02(pos.coords.longitude, pos.coords.latitude);
-      applyLocated(p.lng, p.lat);
+      applyLocated(s, p.lng, p.lat);
     }, function (err) {
-      $('locate').classList.remove('loading');
-      $('locate').disabled = false;
+      s.locate.classList.remove('loading');
+      s.locate.disabled = false;
       var msg = err.code === 1 ? '定位权限被拒绝，请在浏览器设置中允许后重试'
         : (err.code === 3 ? '定位超时，请重试或手动输入地址' : '定位失败：' + err.message);
       setStatus(msg, true);
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
   }
 
-  $('locate').addEventListener('click', function () {
-    $('locate').classList.add('loading');
-    $('locate').disabled = true;
-    setStatus('正在获取当前位置…');
-    function tryAMap() {
-      var AMap = window.AMap;
-      if (AMap && AMap.Geolocation) {
-        try {
-          var geo = new AMap.Geolocation({ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
-          geo.getCurrentPosition(function (status, result) {
-            if (status === 'complete' && result.position) applyLocated(result.position.lng, result.position.lat);
-            else browserLocate();
-          });
-          return;
-        } catch (e) {}
+  Object.keys(slots).forEach(function (key) {
+    var s = slots[key];
+    s.locate.addEventListener('click', function () {
+      s.locate.classList.add('loading');
+      s.locate.disabled = true;
+      setStatus('正在获取位置…');
+      function tryAMap() {
+        var AMap = window.AMap;
+        if (AMap && AMap.Geolocation) {
+          try {
+            var geo = new AMap.Geolocation({ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+            geo.getCurrentPosition(function (status, result) {
+              if (status === 'complete' && result.position) applyLocated(s, result.position.lng, result.position.lat);
+              else browserLocate(s);
+            });
+            return;
+          } catch (e) {}
+        }
+        browserLocate(s);
       }
-      browserLocate();
-    }
-    if (window.AMap) tryAMap();
-    else initMap().then(tryAMap).catch(browserLocate);
+      if (window.AMap) tryAMap();
+      else initMap().then(tryAMap).catch(function () { browserLocate(s); });
+    });
+  });
+
+  $('modeSingle').addEventListener('click', function () {
+    if (running) return setStatus('正在体检中，请等待本轮结束后再切换模式。', true);
+    if (mode !== 'single') setMode('single');
+  });
+  $('modeCompare').addEventListener('click', function () {
+    if (running) return setStatus('正在体检中，请等待本轮结束后再切换模式。', true);
+    if (mode !== 'compare') setMode('compare');
   });
 
   $('autoRun').addEventListener('change', function () {
-    setStatus(this.checked ? '已开启「地址确定即体检」。' : '已关闭自动体检，地址确定后需手动点「开始体检」。');
+    setStatus(this.checked ? '已开启「地址确定即体检」。'
+      : ('已关闭自动体检，地址确定后需手动点「' + (mode === 'compare' ? '开始双址体检' : '开始体检') + '」。'));
   });
 
   $('run').addEventListener('click', run);

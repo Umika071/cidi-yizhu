@@ -10,10 +10,13 @@ node_modules/
 *.key
 !.env.example
 
-# 参赛材料与图片，一律不进代码仓库
+# 参赛材料与图片默认不进代码仓库；docs/ 下的备查材料显式放行
 *.pdf
 *.docx
 *.png
+!docs/*.docx
+!docs/*.pdf
+!docs/*.png
 
 # 中间产物
 temp/

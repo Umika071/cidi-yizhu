@@ -1,8 +1,8 @@
 {
   "name": "cidi-yizhu",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "此地宜住 · 步行 15 分钟生活圈体检 AI 应用（高德探图者计划 V2 参赛作品 / Netlify 部署形态）",
+  "description": "此地宜住 · 步行 15 分钟生活圈体检 AI 应用（高德探图者计划 V2 形式 B 参赛作品 / Netlify 部署形态）",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"

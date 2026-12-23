@@ -324,6 +324,56 @@
   }
   .auto-run input { accent-color: var(--btn-bg); width: 14px; height: 14px; cursor: pointer; }
 
+  /* ——— 双址对比 ——— */
+  .compare-bar {
+    flex: 1 1 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 8px 11px; border-radius: var(--radius-sm);
+    background: var(--good-bg); border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2);
+  }
+  .compare-bar b { color: var(--ink); }
+  .compare-bar .cmp-actions { margin-left: auto; display: flex; gap: 6px; }
+  .compare-bar button { padding: 3px 10px; font-size: 11.5px; }
+  .compare-section {
+    max-width: 1480px; margin: 0 auto 28px; padding: 16px 20px;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .compare-section h2 { font-family: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif; font-size: 16px; margin: 0 0 4px; letter-spacing: .5px; }
+  .cmp-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+  .cmp-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; margin-bottom: 14px; }
+  .cmp-site { border: 1px solid var(--line); border-radius: var(--radius); padding: 11px 13px; background: var(--soft); min-width: 0; }
+  .cmp-site.a { border-left: 3px solid var(--good); }
+  .cmp-site.b { border-left: 3px solid var(--warn); }
+  .cmp-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: var(--good-bg); color: var(--good); margin-bottom: 5px; }
+  .cmp-site.b .cmp-tag { background: var(--warn-bg); color: var(--warn); }
+  .cmp-name { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.45; word-break: break-all; }
+  .cmp-total { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 4px; }
+  .cmp-total small { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 3px; }
+  .cmp-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .cmp-middle { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6px; text-align: center; min-width: 120px; }
+  .cmp-delta { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+  .cmp-delta small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+  .cmp-verdict { font-size: 12.5px; color: var(--ink-2); padding: 9px 12px; border-radius: var(--radius-sm); background: var(--soft); border: 1px dashed var(--line); margin-bottom: 12px; line-height: 1.6; }
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .cmp-table th, .cmp-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+  .cmp-table th { background: var(--th); color: var(--ink); font-weight: 700; font-size: 12px; }
+  .cmp-table td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cmp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; min-width: 220px; }
+  .cmp-bar { height: 7px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .cmp-bar > i { display: block; height: 100%; border-radius: 99px; }
+  .cmp-bar.a > i { background: var(--good); }
+  .cmp-bar.b > i { background: var(--warn); }
+  .cmp-win { font-weight: 700; }
+  .cmp-win.a { color: var(--good); }
+  .cmp-win.b { color: var(--warn); }
+  .cmp-win.tie { color: var(--muted); font-weight: 400; }
+  .cmp-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .cmp-tools button { padding: 4px 11px; font-size: 11.5px; }
+  @media (max-width: 700px) {
+    .cmp-head { grid-template-columns: 1fr; }
+    .cmp-middle { padding: 4px 0; }
+    .cmp-pair { grid-template-columns: 1fr 1fr 1fr; }
+  }
+
 </style>
 </head>
 <body>
@@ -351,11 +401,18 @@
     <option value="commuter">通勤族（每日跨区通勤）</option>
   </select>
   <button id="run">开始体检</button>
+  <button type="button" id="compareBtn" class="ghost" title="将当前结果作为地址 A，再体检第二个住址进行并排对比">双址对比</button>
   <button id="cancel" class="ghost danger" hidden>取消体检</button>
   <button id="clear" class="ghost">清除缓存</button>
   <label class="auto-run" title="选中地址建议、定位成功或地址校验通过后立即开始体检">
     <input type="checkbox" id="autoRun" checked>地址确定即体检
   </label>
+  <div id="compareBar" class="compare-bar" hidden>
+    <span id="compareBarText"></span>
+    <span class="cmp-actions">
+      <button type="button" id="compareExit" class="ghost">结束对比</button>
+    </span>
+  </div>
 </section>
 
 <main>
@@ -440,6 +497,12 @@
   </aside>
 </main>
 
+<section id="compareSection" class="compare-section" hidden aria-live="polite">
+  <h2>双址对比</h2>
+  <div class="cmp-sub" id="compareSub">同一人群画像下，对两个住址的等时圈与五类设施得分做并排对照。</div>
+  <div id="compareBody"></div>
+</section>
+
 <script src="./api.js"></script>
 <script>
 (function () {
@@ -457,6 +520,9 @@
   var tipSeq = 0;
   var verifyTimer = null;
   var verifySeq = 0;
+  var compareA = null;
+  var compareB = null;
+  var compareMode = null; // 'B' 表示正在等待第二个住址体检完成
 
   var THEME = (function () {
     var s = getComputedStyle(document.documentElement);
@@ -1029,6 +1095,155 @@
     if (cancelRequested) throw new Error(CANCEL_SENTINEL);
   }
 
+  /* ——— 双址对比 ——— */
+  function snapshotResult(r) {
+    return JSON.parse(JSON.stringify(r));
+  }
+  function cmpAddr(r) {
+    return (r && (r.address || (r.center && r.center.formatted))) || '未命名住址';
+  }
+  function cmpAvgRadius(fp) {
+    if (!fp || !fp.azimuths || !fp.azimuths.length) return null;
+    var arr = fp.azimuths.filter(function (a) { return a && a.feasible !== false && a.distance; });
+    if (!arr.length) return null;
+    return Math.round(arr.reduce(function (s, a) { return s + a.distance; }, 0) / arr.length);
+  }
+  function cmpRadiusRange(fp) {
+    if (!fp || !fp.azimuths || !fp.azimuths.length) return null;
+    var arr = fp.azimuths.filter(function (a) { return a && a.feasible !== false && a.distance; });
+    if (!arr.length) return null;
+    var lo = arr[0], hi = arr[0];
+    arr.forEach(function (a) {
+      if (a.distance < lo.distance) lo = a;
+      if (a.distance > hi.distance) hi = a;
+    });
+    return { min: Math.round(lo.distance), max: Math.round(hi.distance), minAz: lo.azimuth, maxAz: hi.azimuth };
+  }
+  function cmpDiffText(diff) {
+    return (diff > 0 ? '+' : '') + diff.toFixed(1);
+  }
+  function cmpWinClass(diff) {
+    return Math.abs(diff) < 0.05 ? 'tie' : (diff > 0 ? 'a' : 'b');
+  }
+  function renderCompare() {
+    var active = !!(compareA || compareB || compareMode);
+    $('compareSection').hidden = !active;
+    $('compareBar').hidden = !active;
+    $('compareBtn').disabled = compareMode === 'B';
+    if (!active) return;
+
+    var barText = '双址对比：地址 A「' + esc(cmpAddr(compareA)) + '」';
+    if (compareB) barText += ' ↔ 地址 B「' + esc(cmpAddr(compareB)) + '」';
+    else barText += ' → 请输入或定位第二个住址，确认后自动体检';
+    $('compareBarText').innerHTML = barText;
+
+    var body = $('compareBody');
+    body.innerHTML = '';
+    if (!compareB) {
+      body.innerHTML = '<div class="cmp-verdict">地址 A 已锁定（总分 ' + esc(compareA.scores.total) +
+        ' 分，' + esc(compareA.scores.persona) + '）。请在上方输入第二个住址，或点「定位」使用当前位置；地址确认后自动体检并生成并排对照。</div>';
+      return;
+    }
+
+    var a = compareA, b = compareB;
+    var ta = tierOf(Number(a.scores.total) || 0), tb = tierOf(Number(b.scores.total) || 0);
+    var delta = (Number(a.scores.total) || 0) - (Number(b.scores.total) || 0);
+    var lead = Math.abs(delta) < 0.05 ? '两址总分基本持平' :
+      ('地址 ' + (delta > 0 ? 'A' : 'B') + ' 总分领先 ' + Math.abs(delta).toFixed(1) + ' 分');
+
+    var diffs = Yizhu.CATEGORY_ORDER.map(function (k) {
+      return { name: a.categories[k].name, a: a.categories[k].score, b: b.categories[k].score, diff: a.categories[k].score - b.categories[k].score };
+    });
+    var biggest = diffs.slice().sort(function (x, y) { return Math.abs(y.diff) - Math.abs(x.diff); })[0];
+    var aWins = diffs.filter(function (d) { return d.diff > 0.05; }).map(function (d) { return d.name; });
+    var bWins = diffs.filter(function (d) { return d.diff < -0.05; }).map(function (d) { return d.name; });
+    var verdict = lead + '；' + biggest.name + '差异最大（' + cmpDiffText(biggest.diff) + ' 分，' +
+      (biggest.diff > 0 ? 'A 更优' : 'B 更优') + '）';
+    if (aWins.length && bWins.length) verdict += '。地址 A 在' + aWins.join('、') + '占优，地址 B 在' + bWins.join('、') + '占优。';
+    else if (aWins.length) verdict += '，地址 A 在五类设施上全面领先。';
+    else if (bWins.length) verdict += '，地址 B 在五类设施上全面领先。';
+    else verdict += '，五类配套水平相当。';
+
+    var ra = cmpAvgRadius(a.footprint), rb = cmpAvgRadius(b.footprint);
+    var rangesA = cmpRadiusRange(a.footprint), rangesB = cmpRadiusRange(b.footprint);
+    var head =
+      '<div class="cmp-head">' +
+        '<div class="cmp-site a"><span class="cmp-tag">地址 A</span>' +
+          '<div class="cmp-name">' + esc(cmpAddr(a)) + '</div>' +
+          '<div class="cmp-total" style="color:' + ta.color + '">' + esc(a.scores.total) + '<small>/ 100</small></div>' +
+          '<div class="cmp-meta">' + esc(ta.label) + ' · ' + esc(a.scores.persona) + ' · 平均边界 ' + (ra !== null ? ra + ' 米' : '—') + '</div>' +
+        '</div>' +
+        '<div class="cmp-middle"><div class="cmp-delta">' + esc(lead) +
+          '<small>同一画像：' + esc(a.scores.persona) + '</small></div></div>' +
+        '<div class="cmp-site b"><span class="cmp-tag">地址 B</span>' +
+          '<div class="cmp-name">' + esc(cmpAddr(b)) + '</div>' +
+          '<div class="cmp-total" style="color:' + tb.color + '">' + esc(b.scores.total) + '<small>/ 100</small></div>' +
+          '<div class="cmp-meta">' + esc(tb.label) + ' · ' + esc(b.scores.persona) + ' · 平均边界 ' + (rb !== null ? rb + ' 米' : '—') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="cmp-verdict">' + esc(verdict) + '</div>';
+
+    var rows = '';
+    Yizhu.CATEGORY_ORDER.forEach(function (k) {
+      var ca = a.categories[k], cb = b.categories[k];
+      var diff = ca.score - cb.score;
+      rows += '<tr>' +
+        '<td><b>' + esc(ca.name) + '</b></td>' +
+        '<td><div class="cmp-pair"><div class="cmp-bar a"><i style="width:' + Math.max(0, Math.min(100, ca.score)).toFixed(1) + '%"></i></div>' +
+          '<span class="num">' + ca.score.toFixed(1) + '</span></div></td>' +
+        '<td><div class="cmp-pair"><div class="cmp-bar b"><i style="width:' + Math.max(0, Math.min(100, cb.score)).toFixed(1) + '%"></i></div>' +
+          '<span class="num">' + cb.score.toFixed(1) + '</span></div></td>' +
+        '<td class="num cmp-win ' + cmpWinClass(diff) + '">' + cmpDiffText(diff) + '</td>' +
+        '</tr>';
+    });
+    var table =
+      '<table class="cmp-table"><thead><tr>' +
+        '<th>设施类别</th><th>地址 A 得分</th><th>地址 B 得分</th><th style="text-align:right">A − B</th>' +
+      '</tr></thead><tbody>' + rows +
+        '<tr><td><b>等时圈平均半径</b></td><td class="num" colspan="2">' +
+          (ra !== null ? 'A ' + ra + ' 米 / B ' + rb + ' 米' : '—') +
+        '</td><td class="num cmp-win ' + cmpWinClass((ra || 0) - (rb || 0)) + '">' + (ra !== null && rb !== null ? cmpDiffText(ra - rb) + ' 米' : '—') + '</td></tr>' +
+        '<tr><td><b>步行边界区间</b></td><td class="num" colspan="3">' +
+          (rangesA ? 'A ' + rangesA.min + '–' + rangesA.max + ' 米 · B ' + rangesB.min + '–' + rangesB.max + ' 米' : '—') +
+        '</td></tr>' +
+        '<tr><td><b>降级方位 / 精度</b></td><td class="num" colspan="3">' +
+          'A ' + (a.footprint.degradedCount || 0) + ' 个 / ±' + Math.round(a.meta.precision) + ' 米 · ' +
+          'B ' + (b.footprint.degradedCount || 0) + ' 个 / ±' + Math.round(b.meta.precision) + ' 米' +
+        '</td></tr>' +
+      '</tbody></table>';
+
+    body.innerHTML = head + table;
+  }
+
+  function startCompare() {
+    if (running) return setStatus('正在体检中，请等待本轮结束后再发起双址对比。', true);
+    if (!lastResult) {
+      setStatus('请先完成一次住址体检，再点「双址对比」。', true);
+      addrEl.focus();
+      return;
+    }
+    compareA = snapshotResult(lastResult);
+    compareB = null;
+    compareMode = 'B';
+    clearTimeout(verifyTimer);
+    ++verifySeq;
+    hideTips();
+    addrEl.value = '';
+    pendingCenter = null;
+    $('addrClear').hidden = true;
+    renderCompare();
+    setStatus('已将「' + cmpAddr(compareA) + '」设为地址 A，请输入或定位第二个住址，确认后自动体检并生成对比。');
+    addrEl.focus();
+  }
+
+  function exitCompare() {
+    compareA = null;
+    compareB = null;
+    compareMode = null;
+    renderCompare();
+    setStatus('已结束双址对比。');
+  }
+
   /** 地址校验：地址确认后写入 pendingCenter 供 analyze 复用；地址不对直接失败，不空跑 48 次探测 */
   function resolveCenter(address) {
     if (pendingCenter) return Promise.resolve(pendingCenter);
@@ -1104,6 +1319,12 @@
         setProgress(100, '体检完成');
         setStatus('体检完成。');
         runAI(result, $('persona').value);
+        if (compareMode === 'B') {
+          compareB = snapshotResult(result);
+          compareMode = null;
+          renderCompare();
+          setStatus('双址对比完成：已生成两个住址的并排对照。');
+        }
       })
       .catch(function (err) {
         hideProgress();
@@ -1368,6 +1589,8 @@
   });
 
   $('run').addEventListener('click', run);
+  $('compareBtn').addEventListener('click', startCompare);
+  $('compareExit').addEventListener('click', exitCompare);
   $('cancel').addEventListener('click', function () {
     if (!running) return;
     cancelRequested = true;
@@ -1382,6 +1605,10 @@
     var persona = this.value;
     Yizhu.rescore(lastResult, persona);
     renderScores(lastResult);
+    // 双址对比按同一画像同步重算，保持对照口径一致
+    if (compareA) Yizhu.rescore(compareA, persona);
+    if (compareB) Yizhu.rescore(compareB, persona);
+    if (compareA || compareB) renderCompare();
     setStatus('已切换画像，评分基于同一份测量数据重算。');
     // P2：自动按新画像重跑 AI 诊断，无需用户再点一次体检；runAI 内部有 aiSeq 防竞态
     runAI(lastResult, persona);

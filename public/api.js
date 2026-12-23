@@ -351,7 +351,7 @@
         global._AMapSecurityConfig = { securityJsCode: CONFIG.JS_SECURITY_CODE };
         var s = document.createElement('script');
         s.src = 'https://webapi.amap.com/maps?v=2.0&key=' + encodeURIComponent(CONFIG.JS_API_KEY) +
-          '&plugin=AMap.Scale,AMap.ToolBar';
+          '&plugin=AMap.Scale,AMap.ToolBar,AMap.Geolocation';
         s.async = true;
         s.onload = function () { global.AMap ? resolve(global.AMap) : reject(new Error('JS API 加载完成但 AMap 未就绪')); };
         s.onerror = function () { reject(new Error('JS API 脚本加载失败：请检查 Key、域名白名单与网络')); };
@@ -851,7 +851,16 @@
     walkUnavailable = !!opts.approxMode; // 每次体检复位；显式 approxMode 强制走降级链路
     var fromCache = false;
 
-    return geocode(address).then(function (center) {
+    // 支持直接传入已确定的中心点（地址联想选中 / 浏览器定位），省去一次地理编码并保证坐标准确
+    var centerTask = opts.center
+      ? Promise.resolve({
+          lng: Number(opts.center.lng),
+          lat: Number(opts.center.lat),
+          formatted: opts.center.formatted || address,
+          level: opts.center.level || ''
+        })
+      : geocode(address);
+    return centerTask.then(function (center) {
       var key = cacheKey(center, 'footprint+scores');
       var cached = opts.useCache === false ? null : cacheGet(key);
       if (cached) {
@@ -937,6 +946,28 @@
     });
   }
 
+  /** 地址输入提示（与地理编码共用同一 Web Key 与限流调度） */
+  function inputTips(keywords) {
+    return ensureConfig().then(function () {
+      if (!hasWebKey()) throw missingWebKeyError();
+      var url = 'https://restapi.amap.com/v3/assistant/inputtips?' + qs({
+        key: CONFIG.WEB_API_KEY, keywords: keywords, output: 'JSON', datatype: 'all'
+      });
+      return schedule(function () { return getJSON(url); });
+    });
+  }
+
+  /** 逆地理编码：经纬度 → 格式化地址 */
+  function regeo(lng, lat) {
+    return ensureConfig().then(function () {
+      if (!hasWebKey()) throw missingWebKeyError();
+      var url = 'https://restapi.amap.com/v3/geocode/regeo?' + qs({
+        key: CONFIG.WEB_API_KEY, location: lng + ',' + lat, output: 'JSON', extensions: 'base'
+      });
+      return schedule(function () { return getJSON(url); });
+    });
+  }
+
   global.Yizhu = {
     ensureConfig: ensureConfig,
     CONFIG: CONFIG,
@@ -946,6 +977,8 @@
     // 基础能力
     loadAMap: loadAMap,
     geocode: geocode,
+    inputTips: inputTips,
+    regeo: regeo,
     walking: walking,
     distance: distance,
     searchPlaces: searchPlaces,

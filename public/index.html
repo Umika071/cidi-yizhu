@@ -7,50 +7,90 @@
 <title>此地宜住 · 步行 15 分钟生活圈体检</title>
 <style>
   :root {
+    /* 主色与文字 */
     --ink: #1F3864;
     --ink-2: #44536b;
+    --muted: #6b7688;
+    --faint: #8a94a4;
     --line: #d7dee8;
     --bg: #f4f6f9;
+    --card: #ffffff;
+    --soft: #f7f9fc;
+    --th: #eaf1f7;
+    --track: #eef2f7;
+    /* 状态色 */
     --ok: #1f7a4d;
+    --good: #2f6fb0;
     --warn: #b8721a;
     --bad: #b03a3a;
+    --ok-bg: #e6f4ec;
+    --good-bg: #e7f0fa;
+    --warn-bg: #fdf1e0;
+    --bad-bg: #fbe9e9;
+    --tier-idle-bg: #eef2f7;
+    /* 组件与图形 */
+    --header-bg: var(--ink);
+    --header-fg: #ffffff;
+    --btn-bg: var(--ink);
+    --btn-fg: #ffffff;
+    --radius: 6px;
+    --radius-sm: 4px;
+    --card-shadow: none;
+    --map-poly: #2E7D5B;
+    --map-dot: #2E7D5B;
+    --map-bad: #b03a3a;
+    --map-ray: #7f8c9a;
+    --map-center: #1F3864;
+    --ring-idle: #b8c4d4;
+    --accent-line: #cfe0d6;
+    --hi-ring: rgba(47,111,176,.12);
+    --warn-border: #d48806;
+    --warn-bg-strong: #fff7e6;
+    --warn-fg: #ad4e00;
+    --fallback-bg1: #f6f8f7;
+    --fallback-bg2: #eef2f0;
+    --fallback-title: #7a5b1e;
+    --fallback-text: #4a5a52;
+    --font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0; background: var(--bg); color: #1c1f24;
-    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    font-family: var(--font-family);
     font-size: 14px; line-height: 1.6;
   }
   header {
-    background: var(--ink); color: #fff; padding: 14px 20px;
+    background: var(--header-bg); color: var(--header-fg); padding: 14px 20px;
     display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
   }
   header h1 { font-size: 19px; margin: 0; letter-spacing: 1px; }
   header .sub { font-size: 12px; opacity: .82; }
   .panel {
     padding: 14px 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-    background: #fff; border-bottom: 1px solid var(--line);
+    background: var(--card); border-bottom: 1px solid var(--line);
   }
   .panel input[type="text"] {
     flex: 1 1 320px; min-width: 220px; padding: 9px 11px;
-    border: 1px solid var(--line); border-radius: 4px; font-size: 14px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 14px;
+    background: var(--card); color: inherit;
   }
   .panel select {
-    padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; font-size: 14px; background: #fff;
+    padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    font-size: 14px; background: var(--card); color: inherit;
   }
   button {
-    padding: 9px 18px; border: 0; border-radius: 4px; font-size: 14px;
-    background: var(--ink); color: #fff; cursor: pointer;
+    padding: 9px 18px; border: 0; border-radius: var(--radius-sm); font-size: 14px;
+    background: var(--btn-bg); color: var(--btn-fg); cursor: pointer;
   }
-  button.ghost { background: #fff; color: var(--ink); border: 1px solid var(--ink); }
+  button.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--ink); }
   button:disabled { opacity: .5; cursor: not-allowed; }
-  main { display: flex; gap: 14px; padding: 14px 20px 28px; align-items: flex-start; flex-wrap: wrap; }
+  main { display: flex; gap: 14px; padding: 14px 20px 28px; align-items: flex-start; flex-wrap: wrap; max-width: 1480px; margin: 0 auto; }
   #mapWrap { flex: 1 1 560px; min-width: 320px; }
-  #map { width: 100%; height: 560px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #e9edf2; }
+  #map { width: 100%; height: 560px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #e9edf2; }
   aside { flex: 0 1 420px; min-width: 300px; }
   .card {
-    background: #fff; border: 1px solid var(--line); border-radius: 6px;
-    padding: 14px; margin-bottom: 12px;
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 12px; box-shadow: var(--card-shadow);
   }
   .card h2 { font-size: 14px; margin: 0 0 10px; color: var(--ink); }
   #status { font-size: 12.5px; color: var(--ink-2); min-height: 20px; }
@@ -59,21 +99,91 @@
   .score-big small { font-size: 13px; font-weight: 400; color: var(--ink-2); margin-left: 6px; }
   table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   th, td { border: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; }
-  th { background: #eaf1f7; color: var(--ink); font-weight: 600; }
+  th { background: var(--th); color: var(--ink); font-weight: 600; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
   .tag { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 11.5px; line-height: 18px; }
-  .tag.ok { background: #e6f4ec; color: var(--ok); }
-  .tag.warn { background: #fdf1e0; color: var(--warn); }
-  .tag.bad { background: #fbe9e9; color: var(--bad); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .tag.bad { background: var(--bad-bg); color: var(--bad); }
   ul.deg { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--ink-2); }
   .legend { font-size: 12px; color: var(--ink-2); margin-top: 8px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
-  .meta { font-size: 12px; color: #6b7688; }
-  .amap-marker-label { border: 0; background: #fff; padding: 2px 5px; font-size: 11px; border-radius: 3px; color: var(--ink); }
+  .legend i.lg-poly { border-radius: 2px; opacity: .25; }
+  .legend i.lg-center { background: var(--map-center); }
+  .legend i.lg-dot { background: var(--map-dot); }
+  .legend i.lg-bad { background: var(--map-bad); }
+  .legend i.lg-poly { background: var(--map-poly); }
+  .meta { font-size: 12px; color: var(--muted); }
+  .amap-marker-label { border: 0; background: var(--card); padding: 2px 5px; font-size: 11px; border-radius: 3px; color: var(--ink); }
+
+  /* ——— P0 修复：进度条 / 取消按钮 / 状态复位 ——— */
+  [hidden] { display: none !important; }
+  button.ghost.danger { color: var(--bad); border-color: var(--bad); }
+  .progress-wrap { margin-top: 10px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-2); margin-bottom: 5px; }
+  .progress-meta b { font-variant-numeric: tabular-nums; color: var(--ink); }
+  .progress-track { height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .progress-bar { height: 100%; width: 0; border-radius: 99px; background: var(--ok); transition: width .25s ease; }
+  .progress-bar.approx { background: var(--warn); }
+
+  /* ——— P1：总分卡评级 + 五类设施明细可视化 ——— */
+  .score-hero { display: flex; align-items: center; gap: 14px; }
+  .ring-wrap { position: relative; width: 108px; height: 108px; flex: 0 0 108px; }
+  .ring-wrap svg { transform: rotate(-90deg); display: block; }
+  .ring-track { stroke: var(--track); }
+  .ring-value { transition: stroke-dashoffset .6s ease, stroke .3s ease; stroke: var(--ring-idle); }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+  .ring-center b { font-size: 30px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ring-center small { font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+  .score-info { flex: 1; min-width: 0; }
+  .tier-badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; line-height: 20px; background: var(--tier-idle-bg); color: var(--ink-2); }
+  .tier-badge.t-ok { background: var(--ok-bg); color: var(--ok); }
+  .tier-badge.t-good { background: var(--good-bg); color: var(--good); }
+  .tier-badge.t-warn { background: var(--warn-bg); color: var(--warn); }
+  .tier-badge.t-bad { background: var(--bad-bg); color: var(--bad); }
+  .score-verdict { font-size: 12.5px; color: var(--ink-2); margin: 6px 0 4px; line-height: 1.5; }
+  .breakdown { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); display: grid; gap: 7px; }
+  .bd-row { display: grid; grid-template-columns: 64px 40px 1fr 38px; align-items: center; gap: 7px; font-size: 12px; }
+  .bd-name { color: var(--ink-2); font-weight: 600; }
+  .bd-weight { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .bd-track { display: block; height: 7px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .bd-fill { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .5s ease; }
+  .bd-val { text-align: right; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .card-head h2 { margin: 0; }
+  .view-switch { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+  .view-switch button { padding: 3px 10px; font-size: 11.5px; border: 0; border-radius: 0; background: var(--card); color: var(--ink-2); }
+  .view-switch button.active { background: var(--btn-bg); color: var(--btn-fg); }
+  .formula-note { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+  .formula-note summary { cursor: pointer; color: var(--ink-2); }
+  .formula-note div { margin-top: 4px; padding: 6px 8px; background: var(--soft); border-radius: var(--radius-sm); }
+  .dim-list { display: grid; gap: 8px; }
+  .dim-empty { color: var(--faint); font-size: 12.5px; padding: 6px 0; }
+  .dim-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 11px; background: var(--soft); transition: border-color .2s, box-shadow .2s; }
+  .dim-card.hi { border-color: var(--good); box-shadow: 0 0 0 2px var(--hi-ring); }
+  .dim-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .dim-title { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .dim-weight { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 5px; }
+  .dim-score { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dim-bar { height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; margin: 7px 0 8px; }
+  .dim-bar > i { display: block; height: 100%; border-radius: 99px; }
+  .dim-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dim-metric { font-size: 11px; color: var(--ink-2); }
+  .dim-metric b { color: var(--ink); font-variant-numeric: tabular-nums; margin-left: 2px; }
+  .dim-metric .mini-track { height: 4px; border-radius: 99px; background: var(--track); margin-top: 3px; overflow: hidden; }
+  .dim-metric .mini-fill { height: 100%; border-radius: 99px; background: var(--good); opacity: .85; }
+  .dim-nearest { margin-top: 7px; font-size: 11.5px; color: var(--muted); }
+  @media (min-width: 1100px) { #mapWrap { position: sticky; top: 14px; } }
+  @media (max-width: 600px) {
+    header, .panel, main { padding-left: 12px; padding-right: 12px; }
+    #map { height: 400px; }
+    aside { min-width: 0; flex: 1 1 100%; }
+    .bd-row { grid-template-columns: 56px 34px 1fr 34px; }
+  }
 
   /* ——— AI 居住诊断 ——— */
   #aiBox { font-size: 12.5px; color: var(--ink-2); }
-  #aiStatus { font-size: 12px; color: #6b7688; }
+  #aiStatus { font-size: 12px; color: var(--muted); }
   #aiStatus.err { color: var(--bad); }
   .ai-headline { font-size: 15px; font-weight: 700; color: var(--ink); margin: 8px 0 6px; line-height: 1.4; }
   .ai-summary { margin: 0 0 10px; line-height: 1.68; }
@@ -81,10 +191,10 @@
   .ai-block > b { display: block; font-size: 12px; color: var(--ink); margin-bottom: 4px; }
   .ai-block ul { margin: 0; padding-left: 17px; line-height: 1.6; }
   .ai-block li { margin-bottom: 3px; }
-  .ai-act { border-left: 2px solid #cfe0d6; padding-left: 9px; margin-bottom: 7px; }
+  .ai-act { border-left: 2px solid var(--accent-line); padding-left: 9px; margin-bottom: 7px; }
   .ai-act b { color: var(--ink); }
-  .ai-tools { margin-top: 9px; padding-top: 8px; border-top: 1px dashed #e2e7ee; font-size: 11.5px; color: #7b8595; line-height: 1.6; word-break: break-all; }
-  .ai-tools i { font-style: normal; color: #2E7D5B; }
+  .ai-tools { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); line-height: 1.6; word-break: break-all; }
+  .ai-tools i { font-style: normal; color: var(--map-dot); }
   .map-fallback {
     height: 100%;
     display: flex;
@@ -92,14 +202,129 @@
     justify-content: center;
     gap: 10px;
     padding: 28px 32px;
-    background: repeating-linear-gradient(45deg, #f6f8f7, #f6f8f7 12px, #eef2f0 12px, #eef2f0 24px);
-    color: #33443c;
+    background: repeating-linear-gradient(45deg, var(--fallback-bg1), var(--fallback-bg1) 12px, var(--fallback-bg2) 12px, var(--fallback-bg2) 24px);
+    color: var(--fallback-text);
   }
-  .map-fallback-title { font-weight: 600; color: #7a5b1e; margin-bottom: 4px; }
-  .map-fallback-row { font-size: 13px; line-height: 1.7; color: #4a5a52; }
+  .map-fallback-title { font-weight: 600; color: var(--fallback-title); margin-bottom: 4px; }
+  .map-fallback-row { font-size: 13px; line-height: 1.7; color: var(--fallback-text); }
 
-    .approx-warning{margin:10px 0;padding:10px 14px;border:1px solid #d48806;background:#fff7e6;color:#ad4e00;border-radius:6px;font-size:13px;line-height:1.6;font-weight:600}
-    </style>
+  .approx-warning { margin: 10px 0; padding: 10px 14px; border: 1px solid var(--warn-border); background: var(--warn-bg-strong); color: var(--warn-fg); border-radius: var(--radius); font-size: 13px; line-height: 1.6; font-weight: 600; }
+
+</style>
+<style>
+
+  /* ===== 主题 B：暖杏 · 生活杂志感 ===== */
+  :root {
+    --ink: #3B2A20;
+    --ink-2: #6B5648;
+    --muted: #8C7769;
+    --faint: #AA988B;
+    --line: #E8DDCC;
+    --bg: #F8F3EA;
+    --card: #FFFDF9;
+    --soft: #FBF6EE;
+    --th: #F4EADB;
+    --track: #EFE5D7;
+    --ok: #5D7A3A;
+    --good: #B4532A;
+    --warn: #C07A1C;
+    --bad: #A63A32;
+    --ok-bg: #EDF3E4;
+    --good-bg: #F9ECE3;
+    --warn-bg: #FBF0DC;
+    --bad-bg: #F9E5E2;
+    --tier-idle-bg: #F2EADF;
+    --header-bg: #FBF7F1;
+    --header-fg: #3B2A20;
+    --btn-bg: #B4532A;
+    --btn-fg: #FFFDF9;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --card-shadow: 0 1px 5px rgba(90, 60, 30, .05);
+    --map-poly: #C96A3B;
+    --map-dot: #C96A3B;
+    --map-bad: #A63A32;
+    --map-ray: #B6A596;
+    --map-center: #3B2A20;
+    --ring-idle: #DFD1BF;
+    --accent-line: #E2CBB2;
+    --hi-ring: rgba(180, 83, 42, .16);
+    --warn-border: #D9A85B;
+    --warn-bg-strong: #FFF6E5;
+    --warn-fg: #9A5B0E;
+    --fallback-bg1: #FBF6EE;
+    --fallback-bg2: #F3E9DC;
+    --fallback-title: #9A5B0E;
+    --fallback-text: #6B5648;
+    --font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  }
+  header {
+    padding: 18px 20px 15px;
+    border-bottom: 3px solid #B4532A;
+    align-items: center;
+  }
+  header h1 {
+    font-family: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 3px;
+  }
+  header .sub { font-size: 12.5px; opacity: .85; }
+  .panel { border-bottom: 1px solid #E8DDCC; }
+  .panel input[type="text"]:focus, .panel select:focus { outline: 2px solid #DFB99E; outline-offset: 0; }
+  button.ghost { border-color: #B4532A; color: #B4532A; }
+  button.ghost:hover { background: #F9ECE3; }
+  .card h2 { font-family: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif; font-size: 15px; font-weight: 700; letter-spacing: .5px; }
+  .ring-center b { font-family: Georgia, "Songti SC", serif; }
+
+  /* ——— P2：地图弹窗、重置视野、可访问性 ——— */
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 0; }
+  .legend .fit-btn { margin-left: auto; padding: 3px 10px; font-size: 11.5px; border-radius: 6px; }
+  .map-pop { min-width: 190px; max-width: 260px; font-family: var(--font-family); color: var(--ink-2); font-size: 12px; line-height: 1.6; }
+  .map-pop-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .map-pop-h b { font-size: 13px; color: var(--ink); }
+  .map-pop-r { font-variant-numeric: tabular-nums; }
+  .map-pop-r b { color: var(--ink); }
+  .map-pop-why { margin-top: 5px; padding-top: 5px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted); }
+  .amap-info-content { padding: 9px 12px !important; border-radius: 10px !important; box-shadow: 0 3px 12px rgba(59,42,32,.14) !important; }
+  .amap-info-sharp { border-top-color: #FFFDF9 !important; }
+  #aiStatus.loading::before {
+    content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px;
+    border: 2px solid var(--line); border-top-color: var(--good); border-radius: 50%;
+    vertical-align: -2px; animation: ai-spin .8s linear infinite;
+  }
+  @keyframes ai-spin { to { transform: rotate(360deg); } }
+
+  /* ——— P2：地址联想与定位 ——— */
+  .addr-wrap { position: relative; flex: 1 1 320px; min-width: 220px; }
+  .addr-wrap input[type="text"] { width: 100%; padding-right: 32px; }
+  .addr-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 5px; cursor: pointer; }
+  .addr-clear:hover { color: var(--ink); }
+  .tips-list {
+    position: absolute; z-index: 1000; left: 0; right: 0; top: calc(100% + 4px);
+    margin: 0; padding: 4px; list-style: none; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(59,42,32,.14); max-height: 300px; overflow-y: auto;
+  }
+  .tips-item { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 12.5px; line-height: 1.45; }
+  .tips-item:hover, .tips-item.active { background: var(--soft); }
+  .tips-item b { display: block; color: var(--ink); font-size: 13px; }
+  .tips-item span { color: var(--muted); font-size: 11.5px; }
+  .tips-item.locating { color: var(--muted); cursor: default; }
+  .locate-btn { flex: 0 0 auto; padding: 9px 12px; }
+  .locate-btn.loading::before {
+    content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 5px;
+    border: 2px solid var(--line); border-top-color: var(--good); border-radius: 50%;
+    vertical-align: -1px; animation: ai-spin .8s linear infinite;
+  }
+  .auto-run {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px;
+    color: var(--muted); cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  .auto-run input { accent-color: var(--btn-bg); width: 14px; height: 14px; cursor: pointer; }
+
+</style>
 </head>
 <body>
 
@@ -109,7 +334,15 @@
 </header>
 
 <section class="panel">
-  <input id="address" type="text" placeholder="输入候选住址，例如：上海市徐汇区漕溪北路 100 号" value="上海市徐汇区漕溪北路100号">
+  <label class="sr-only" for="address">候选住址</label>
+  <div class="addr-wrap">
+    <input id="address" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tipsList"
+           placeholder="输入候选住址，例如：上海市徐汇区漕溪北路 100 号" value="上海市徐汇区漕溪北路100号">
+    <button type="button" id="addrClear" class="addr-clear" title="清空地址" aria-label="清空地址" hidden>×</button>
+    <ul id="tipsList" class="tips-list" role="listbox" hidden></ul>
+  </div>
+  <button type="button" id="locate" class="ghost locate-btn" title="使用当前位置">定位</button>
+  <label class="sr-only" for="persona">人群画像</label>
   <select id="persona">
     <option value="general">通用（单身/无特殊需求）</option>
     <option value="family">有娃（0–12 岁儿童）</option>
@@ -118,43 +351,78 @@
     <option value="commuter">通勤族（每日跨区通勤）</option>
   </select>
   <button id="run">开始体检</button>
+  <button id="cancel" class="ghost danger" hidden>取消体检</button>
   <button id="clear" class="ghost">清除缓存</button>
+  <label class="auto-run" title="选中地址建议、定位成功或地址校验通过后立即开始体检">
+    <input type="checkbox" id="autoRun" checked>地址确定即体检
+  </label>
 </section>
 
 <main>
   <div id="mapWrap">
     <div id="map"></div>
     <div class="legend">
-      <i style="background:#1F3864"></i>中心点
-      <i style="background:#2E7D5B;margin-left:12px"></i>正常探测点
-      <i style="background:#b03a3a;margin-left:12px"></i>降级 / 不可达方位
-      <i style="background:#2E7D5B;opacity:.22;margin-left:12px"></i>可达多边形（等时圈）
+      <i class="lg-center"></i>中心点
+      <i class="lg-dot" style="margin-left:12px"></i>正常探测点
+      <i class="lg-bad" style="margin-left:12px"></i>降级 / 不可达方位
+      <i class="lg-poly" style="margin-left:12px"></i>可达多边形（等时圈）
+      <button type="button" id="fitView" class="ghost fit-btn" hidden>重置视野</button>
     </div>
   </div>
 
   <aside>
     <div class="card">
       <h2>体检进度</h2>
-      <div id="status">等待开始。首次体检约需 59~84 次高德请求，24 小时内重复查询直接命中缓存。</div>
+      <div id="status" role="status" aria-live="polite">选中地址建议、定位成功或地址校验通过即自动开始体检。首次约需 30~60 秒，24 小时内重复查询直接命中缓存。</div>
+      <div class="progress-wrap" id="progressWrap" hidden>
+        <div class="progress-meta"><span id="progressStage">准备中…</span><b id="progressPct">0%</b></div>
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      </div>
     </div>
 
-    <div class="card">
+    <div class="card score-card">
       <h2>居住便利度总分</h2>
-      <div class="score-big" id="total">—<small>/ 100</small></div>
-      <div class="meta" id="personaLabel">画像：通用</div>
+      <div class="score-hero">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 108 108" width="108" height="108" aria-hidden="true">
+            <circle class="ring-track" cx="54" cy="54" r="45" fill="none" stroke-width="9"></circle>
+            <circle class="ring-value" id="ringValue" cx="54" cy="54" r="45" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74"></circle>
+          </svg>
+          <div class="ring-center"><b id="total">—</b><small>/ 100</small></div>
+        </div>
+        <div class="score-info">
+          <span class="tier-badge" id="tierBadge">待体检</span>
+          <div class="score-verdict" id="scoreVerdict">完成体检后生成评级与结论</div>
+          <div class="meta" id="personaLabel">画像：通用</div>
+        </div>
+      </div>
+      <div class="breakdown" id="breakdown"></div>
       <div class="meta" id="meta"></div>
     </div>
 
     <div class="card">
-      <h2>五维评分明细（D 可达性 / N 数量 / V 多样性）</h2>
-      <table id="dimTable">
-        <thead>
-          <tr><th>设施类别</th><th>最近设施步行</th><th>D</th><th>圈内数量</th><th>N</th><th>子类</th><th>V</th><th>单维得分</th></tr>
-        </thead>
-        <tbody>
-          <tr><td colspan="8" style="color:#8a94a4">尚未体检</td></tr>
-        </tbody>
-      </table>
+      <div class="card-head">
+        <h2>五类设施评分明细</h2>
+        <div class="view-switch">
+          <button type="button" id="viewCards" class="active">卡片</button>
+          <button type="button" id="viewTable">表格</button>
+        </div>
+      </div>
+      <details class="formula-note">
+        <summary>D 可达性 / N 数量 / V 多样性 口径说明</summary>
+        <div>D = 1 − 最近设施步行秒数 / 900；N = 圈内数量 / 该类参考值；V = 覆盖子类 / 参考子类；单维得分 = 100 × (0.5D + 0.3N + 0.2V)，总分按画像权重加权。</div>
+      </details>
+      <div class="dim-list" id="dimList"><div class="dim-empty">尚未体检</div></div>
+      <div id="dimTableView" hidden>
+        <table id="dimTable">
+          <thead>
+            <tr><th>设施类别</th><th>最近设施步行</th><th>D</th><th>圈内数量</th><th>N</th><th>子类</th><th>V</th><th>单维得分</th></tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="8" class="dim-empty">尚未体检</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <div class="card">
@@ -165,7 +433,7 @@
     <div class="card">
       <h2>AI 居住诊断（DeepSeek + 高德 MCP）</h2>
       <div id="aiBox">
-        <div id="aiStatus">完成一次体检后自动生成。AI 会先检索短板类别的真实设施，再给出结论。</div>
+        <div id="aiStatus" role="status" aria-live="polite">完成一次体检后自动生成。AI 会先检索短板类别的真实设施，再给出结论。</div>
         <div id="aiContent"></div>
       </div>
     </div>
@@ -179,6 +447,28 @@
   var overlays = [];
   var mapObserver = null;
   var lastResult = null;
+  var infoWin = null;
+  var pinnedInfo = false;
+  var fitMapView = null;
+  var pendingCenter = null;
+  var tipsData = [];
+  var tipIndex = -1;
+  var tipTimer = null;
+  var tipSeq = 0;
+  var verifyTimer = null;
+  var verifySeq = 0;
+
+  var THEME = (function () {
+    var s = getComputedStyle(document.documentElement);
+    function c(name, fallback) { return (s.getPropertyValue(name) || '').trim() || fallback; }
+    return {
+      poly: c('--map-poly', '#2E7D5B'), dot: c('--map-dot', '#2E7D5B'),
+      bad: c('--map-bad', '#b03a3a'), ray: c('--map-ray', '#7f8c9a'),
+      ok: c('--ok', '#1f7a4d'), good: c('--good', '#2f6fb0'),
+      warn: c('--warn', '#b8721a'), badTier: c('--bad', '#b03a3a'),
+      ringIdle: c('--ring-idle', '#b8c4d4'), card: c('--card', '#ffffff')
+    };
+  })();
 
   var $ = function (id) { return document.getElementById(id); };
   var statusEl = $('status');
@@ -195,6 +485,8 @@
   }
 
   function clearOverlays() {
+    pinnedInfo = false;
+    if (infoWin) { try { infoWin.close(); } catch (e) {} }
     if (map && overlays.length) map.remove(overlays);
     overlays = [];
   }
@@ -259,10 +551,18 @@
   }
 
   function initMap() {
+    // P0-1：地图实例只创建一次；loadAMap 已缓存脚本加载 Promise，此处再缓存 Map 实例，
+    // 避免每次「开始体检」重复 new AMap.Map + addControl 造成实例泄漏和控件叠加。
+    if (map) return Promise.resolve(map);
     return Yizhu.loadAMap().then(function (AMap) {
+      if (map) return map;
       map = new AMap.Map('map', { zoom: 15, center: [121.437, 31.183], viewMode: '2D' });
       map.addControl(new AMap.Scale());
       map.addControl(new AMap.ToolBar({ position: { top: '12px', right: '12px' } }));
+      map.on('click', function () {
+        pinnedInfo = false;
+        if (infoWin) { try { infoWin.close(); } catch (e) {} }
+      });
       watchMapSize();
       return map;
     });
@@ -287,21 +587,45 @@
       '</div>';
   }
 
+  /** 在指定经纬度弹出详情卡片 */
+  function showMapInfo(position, html) {
+    var AMap = window.AMap;
+    if (!map || !AMap) return;
+    if (!infoWin) {
+      infoWin = new AMap.InfoWindow({ offset: new AMap.Pixel(0, -12), autoMove: true });
+    }
+    infoWin.setContent(html);
+    infoWin.open(map, position);
+  }
+
+  function azimuthInfoHTML(a, fp) {
+    var bad = a.degraded || !a.feasible;
+    var status = a.imputed ? '<span class="tag warn">相邻插值</span>'
+      : (bad ? '<span class="tag warn">降级 / 不可达</span>' : '<span class="tag ok">正常探测</span>');
+    var walk = a.duration != null ? fmtWalk({ duration: a.duration, estimated: false }) : '—';
+    var html = '<div class="map-pop">' +
+      '<div class="map-pop-h"><b>' + a.azimuth + '° 方位</b>' + status + '</div>' +
+      '<div class="map-pop-r">步行边界：<b>' + Math.round(a.distance) + ' 米</b> · 约 ' + esc(walk) + '</div>';
+    if (a.reason) html += '<div class="map-pop-why">' + esc(a.reason) + '</div>';
+    else if (fp && fp.approximate) html += '<div class="map-pop-why">近似模式，按直线距离折算，忽略路网绕行。</div>';
+    return html + '</div>';
+  }
+
   /** 绘制：可达多边形 + 12 个方位探测点 + 中心点 + 降级标注 */
   function render(result) {
     var AMap = window.AMap;
     clearOverlays();
     // 地图只是可视化层：JS API Key 未配置或加载失败时，体检结果照常展示
-    if (!AMap) return renderMapFallback(result);
+    if (!AMap) { $('fitView').hidden = true; return renderMapFallback(result); }
     var fp = result.footprint;
     var path = fp.polygon.map(function (p) { return [p.lng, p.lat]; });
 
     var polygon = new AMap.Polygon({
       path: path,
-      strokeColor: '#2E7D5B',
+      strokeColor: THEME.poly,
       strokeWeight: 2,
       strokeOpacity: 0.9,
-      fillColor: '#2E7D5B',
+      fillColor: THEME.poly,
       fillOpacity: 0.18
     });
     overlays.push(polygon);
@@ -311,6 +635,17 @@
       title: result.address,
       label: { content: '体检中心', direction: 'top' }
     });
+    centerMarker.on('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      pinnedInfo = true;
+      showMapInfo([fp.center.lng, fp.center.lat],
+        '<div class="map-pop">' +
+        '<div class="map-pop-h"><b>体检中心</b></div>' +
+        '<div class="map-pop-r">' + esc(fp.center.formatted || result.address) + '</div>' +
+        '<div class="map-pop-why">15 分钟等时圈：最远 ' + Math.round(fp.maxRadius) +
+        ' 米 / 最近 ' + Math.round(fp.minRadius) + ' 米，精度 ±' + Math.round(fp.precision) +
+        ' 米。悬停或点击探测点可查看该方位详情。</div></div>');
+    });
     overlays.push(centerMarker);
 
     fp.azimuths.forEach(function (a) {
@@ -318,18 +653,34 @@
       var dot = new AMap.CircleMarker({
         center: [a.point.lng, a.point.lat],
         radius: 5,
-        strokeColor: bad ? '#b03a3a' : '#2E7D5B',
+        strokeColor: bad ? THEME.bad : THEME.dot,
         strokeWeight: 2,
         strokeOpacity: 1,
-        fillColor: '#ffffff',
+        fillColor: THEME.card,
         fillOpacity: bad ? 1 : 0.35
       });
       dot.setExtData({ azimuth: a.azimuth, info: a });
+      var pos = [a.point.lng, a.point.lat];
+      dot.on('mouseover', function () {
+        if (pinnedInfo) return;
+        dot.setOptions({ radius: 7, strokeWeight: 3 });
+        showMapInfo(pos, azimuthInfoHTML(a, fp));
+      });
+      dot.on('mouseout', function () {
+        dot.setOptions({ radius: 5, strokeWeight: 2 });
+        if (!pinnedInfo && infoWin) { try { infoWin.close(); } catch (e) {} }
+      });
+      dot.on('click', function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        pinnedInfo = true;
+        dot.setOptions({ radius: 7, strokeWeight: 3 });
+        showMapInfo(pos, azimuthInfoHTML(a, fp));
+      });
       overlays.push(dot);
 
       var ray = new AMap.Polyline({
         path: [[fp.center.lng, fp.center.lat], [a.point.lng, a.point.lat]],
-        strokeColor: bad ? '#b03a3a' : '#7f8c9a',
+        strokeColor: bad ? THEME.bad : THEME.ray,
         strokeWeight: 1,
         strokeStyle: bad ? 'dashed' : 'solid',
         strokeOpacity: 0.75
@@ -354,18 +705,60 @@
     var fitView = function () {
       try { map.setFitView(fitTargets, false, [60, 60, 60, 60]); } catch (e) {}
     };
+    fitMapView = fitView;
+    $('fitView').hidden = false;
     // 先按真实容器尺寸同步画布，再适配可视范围，最后在布局稳定后补一次
     syncMapSize();
     fitView();
     refreshMapView(fitView);
   }
 
+  /* ——— P1：评级、环形分数、构成条与五类明细卡片 ——— */
+  var RING_C = 2 * Math.PI * 45;
+  function tierOf(score) {
+    if (score >= 80) return { label: '便利', cls: 't-ok', color: THEME.ok };
+    if (score >= 65) return { label: '较便利', cls: 't-good', color: THEME.good };
+    if (score >= 50) return { label: '一般', cls: 't-warn', color: THEME.warn };
+    return { label: '偏弱', cls: 't-bad', color: THEME.badTier };
+  }
+  function fmtWalk(nearest) {
+    if (!nearest) return '圈内无设施';
+    if (nearest.duration === null) return '步行时长未知';
+    var sec = Math.round(nearest.duration);
+    var txt = sec >= 60 ? (Math.floor(sec / 60) + ' 分 ' + (sec % 60) + ' 秒') : (sec + ' 秒');
+    return txt + (nearest.estimated ? '（估算）' : '');
+  }
+  function metricHTML(label, value, tip) {
+    var v = Number(value) || 0;
+    var pct = Math.max(0, Math.min(1, v)) * 100;
+    return '<div class="dim-metric" title="' + esc(tip) + '">' + esc(label) +
+      '<b>' + v.toFixed(2) + '</b>' +
+      '<div class="mini-track"><div class="mini-fill" style="width:' + pct.toFixed(1) + '%"></div></div></div>';
+  }
+  function setDimView(isCards) {
+    $('dimList').hidden = !isCards;
+    $('dimTableView').hidden = isCards;
+    $('viewCards').className = isCards ? 'active' : '';
+    $('viewTable').className = isCards ? '' : 'active';
+  }
+  $('viewCards').addEventListener('click', function () { setDimView(true); });
+  $('viewTable').addEventListener('click', function () { setDimView(false); });
+
   function renderScores(result) {
     var scores = result.scores;
-    $('total').innerHTML = scores.total + '<small>/ 100</small>';
+    var total = Number(scores.total) || 0;
+    var tier = tierOf(total);
+    $('total').textContent = scores.total;
+    $('ringValue').style.strokeDashoffset = (RING_C * (1 - Math.max(0, Math.min(100, total)) / 100)).toFixed(2);
+    $('ringValue').style.stroke = tier.color;
+    $('tierBadge').textContent = tier.label + ' · ' + total + ' 分';
+    $('tierBadge').className = 'tier-badge ' + tier.cls;
     $('personaLabel').textContent = '画像：' + scores.persona;
     $('meta').textContent = '请求 ' + result.meta.requests + ' 次 · 耗时 ' + (result.meta.elapsedMs / 1000).toFixed(1) + ' 秒 · 等时圈精度 ±' + Math.round(result.meta.precision) + ' 米 · ' + (result.meta.fromCache ? '命中 24 小时缓存' : '实时探测');
     // 降级链路：distance 近似模式必须在报告显著位置标注（文档 4.2）
+    // P0-2：先移除旧的警告条再插入，避免切换画像时重复堆叠
+    var oldWarn = document.querySelector('#meta ~ .approx-warning');
+    if (oldWarn && oldWarn.parentNode) oldWarn.parentNode.removeChild(oldWarn);
     if (result.meta.approximate || (result.footprint && result.footprint.approximate)) {
       var warn = document.createElement('div');
       warn.className = 'approx-warning';
@@ -374,11 +767,70 @@
       if (metaEl && metaEl.parentNode) metaEl.parentNode.insertBefore(warn, metaEl.nextSibling);
     }
 
+    // 一句话结论 + 五类构成条
+    var ranked = Yizhu.CATEGORY_ORDER.map(function (k) {
+      return { name: result.categories[k].name, score: result.categories[k].score };
+    }).sort(function (a, b) { return b.score - a.score; });
+    var top = ranked[0], low = ranked[ranked.length - 1];
+    $('scoreVerdict').textContent = (top.score - low.score < 6)
+      ? '五类配套较均衡，无明显短板。'
+      : top.name + '表现最好，' + low.name + '是主要短板。';
+
+    var bd = $('breakdown');
+    bd.innerHTML = '';
+    var dimList = $('dimList');
+    dimList.innerHTML = '';
+
+    // 五类设施卡片视图（默认）+ 表格视图（数据同步更新）
     var tbody = $('dimTable').querySelector('tbody');
     tbody.innerHTML = '';
     Yizhu.CATEGORY_ORDER.forEach(function (k) {
       var c = result.categories[k];
       var w = scores.detail.filter(function (d) { return d.key === k; })[0];
+      var t = tierOf(c.score);
+      var pct = Math.max(0, Math.min(100, c.score)).toFixed(1);
+
+      // 总分卡中的构成条（点击可定位到对应明细卡片）
+      var row = document.createElement('div');
+      row.className = 'bd-row';
+      row.title = '查看' + c.name + '明细';
+      row.style.cursor = 'pointer';
+      row.innerHTML =
+        '<span class="bd-name">' + esc(c.name) + '</span>' +
+        '<span class="bd-weight">权重 ' + w.weight.toFixed(2) + '</span>' +
+        '<span class="bd-track"><span class="bd-fill" style="width:' + pct + '%;background:' + t.color + '"></span></span>' +
+        '<span class="bd-val" style="color:' + t.color + '">' + c.score.toFixed(1) + '</span>';
+      row.addEventListener('click', function () {
+        setDimView(true);
+        var card = $('dimCard-' + k);
+        if (!card) return;
+        var prev = document.querySelectorAll('.dim-card.hi');
+        for (var i = 0; i < prev.length; i++) prev[i].classList.remove('hi');
+        card.classList.add('hi');
+        if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function () { card.classList.remove('hi'); }, 1800);
+      });
+      bd.appendChild(row);
+
+      // 明细卡片
+      var card = document.createElement('div');
+      card.className = 'dim-card';
+      card.id = 'dimCard-' + k;
+      card.innerHTML =
+        '<div class="dim-top"><div><span class="dim-title">' + esc(c.name) + '</span>' +
+        '<span class="dim-weight">权重 ' + w.weight.toFixed(2) + '</span></div>' +
+        '<span class="dim-score" style="color:' + t.color + '">' + c.score.toFixed(1) + '</span></div>' +
+        '<div class="dim-bar"><i style="width:' + pct + '%;background:' + t.color + '"></i></div>' +
+        '<div class="dim-metrics">' +
+          metricHTML('D 可达性', c.D, '1 − 最近设施步行秒数 / 900，越近越高') +
+          metricHTML('N 数量', c.N, '圈内 ' + c.count + ' 个 / 参考值 ' + c.refCount) +
+          metricHTML('V 多样性', c.V, '覆盖 ' + c.covered + ' 个子类 / 参考 ' + c.refSubTypes + ' 个') +
+        '</div>' +
+        '<div class="dim-nearest">最近：' + esc(c.nearest && c.nearest.name ? c.nearest.name : '—') +
+        ' · ' + esc(fmtWalk(c.nearest)) + '</div>';
+      dimList.appendChild(card);
+
+      // 表格视图（保留原口径，供需要精确数字时切换）
       var tr = document.createElement('tr');
       var walkText = c.nearest
         ? (c.nearest.duration === null ? '—' : (c.nearest.duration + ' 秒' + (c.nearest.estimated ? '（估算）' : '')))
@@ -449,10 +901,10 @@
     };
   }
 
-  function aiStatus(text, isErr) {
+  function aiStatus(text, isErr, isLoading) {
     var el = $('aiStatus');
     el.textContent = text;
-    el.className = isErr ? 'err' : '';
+    el.className = (isErr ? 'err' : '') + (isLoading ? ' loading' : '');
   }
 
   function renderAI(data) {
@@ -499,7 +951,7 @@
       aiStatus('当前以本地文件方式打开页面，AI 诊断需要通过 node server.mjs 启动后访问 http://localhost:8787', true);
       return;
     }
-    aiStatus('AI 正在复核短板并检索周边真实设施，约 10-20 秒…');
+    aiStatus('AI 正在复核短板并检索周边真实设施，约 10–30 秒…', false, true);
 
     fetch('/api/ai-diagnose', {
       method: 'POST',
@@ -522,62 +974,423 @@
     });
   }
 
-  function run() {
-    var address = $('address').value.trim();
-    if (!address) return setStatus('请先输入地址', true);
-    var persona = $('persona').value;
-    $('run').disabled = true;
-    setStatus('正在解析地址…');
+  /* ——— P0-3 / P0-4：阶段进度、取消、结果复位、防重入 ——— */
+  var CANCEL_SENTINEL = 'CIDI_YIZHU_CANCELLED';
+  var running = false;
+  var cancelRequested = false;
+  var doneProbes = {};
+  var approxDetected = false;
 
-    initMap()
-      .catch(function (err) {
+  function setProgress(pct, stage) {
+    $('progressWrap').hidden = false;
+    var p = Math.max(0, Math.min(100, Math.round(pct)));
+    $('progressBar').style.width = p + '%';
+    $('progressPct').textContent = p + '%';
+    if (stage) $('progressStage').textContent = stage;
+  }
+
+  function hideProgress() {
+    $('progressWrap').hidden = true;
+  }
+
+  function setRunning(flag) {
+    running = flag;
+    $('run').disabled = flag;
+    $('run').setAttribute('aria-busy', flag ? 'true' : 'false');
+    $('cancel').hidden = !flag;
+    $('cancel').disabled = false;
+  }
+
+  function resetResults() {
+    lastResult = null;
+    aiSeq++;
+    clearOverlays();
+    $('total').textContent = '—';
+    $('ringValue').style.strokeDashoffset = String(RING_C);
+    $('ringValue').style.stroke = THEME.ringIdle;
+    $('tierBadge').textContent = '待体检';
+    $('tierBadge').className = 'tier-badge';
+    $('scoreVerdict').textContent = '完成体检后生成评级与结论';
+    $('breakdown').innerHTML = '';
+    var opt = $('persona').selectedOptions[0];
+    $('personaLabel').textContent = '画像：' + (opt ? opt.text : '通用');
+    $('meta').textContent = '';
+    var oldWarn = document.querySelector('#meta ~ .approx-warning');
+    if (oldWarn && oldWarn.parentNode) oldWarn.parentNode.removeChild(oldWarn);
+    $('dimList').innerHTML = '<div class="dim-empty">体检中…</div>';
+    $('dimTable').querySelector('tbody').innerHTML =
+      '<tr><td colspan="8" class="dim-empty">体检中…</td></tr>';
+    $('degraded').textContent = '—';
+    $('aiContent').innerHTML = '';
+    aiStatus('完成一次体检后自动生成。AI 会先检索短板类别的真实设施，再给出结论。');
+  }
+
+  function checkCancel() {
+    if (cancelRequested) throw new Error(CANCEL_SENTINEL);
+  }
+
+  /** 地址校验：地址确认后写入 pendingCenter 供 analyze 复用；地址不对直接失败，不空跑 48 次探测 */
+  function resolveCenter(address) {
+    if (pendingCenter) return Promise.resolve(pendingCenter);
+    return Yizhu.geocode(address).then(function (center) {
+      if (center.formatted && center.formatted !== address) {
+        $('address').value = center.formatted;
+        $('addrClear').hidden = false;
+      }
+      pendingCenter = center;
+      return center;
+    });
+  }
+
+  function run() {
+    if (running) return; // P0-3：防重入（按钮 disabled + 输入框长按 Enter）
+    var address = $('address').value.trim();
+    if (!address) { $('address').focus(); return setStatus('请先输入地址', true); }
+
+    cancelRequested = false;
+    doneProbes = {};
+    approxDetected = false;
+    setRunning(true);
+    resetResults(); // P0-4：清空上一轮总分、表格、降级与 AI 结论
+    setProgress(2, '正在解析地址…');
+    setStatus('正在解析地址…');
+    $('progressBar').className = 'progress-bar';
+
+    Promise.all([
+      initMap().catch(function (err) {
         // 地图失败不影响核心体检：空间计算全部走 Web 服务 REST 接口
         setStatus('地图未启用（' + err.message + '），继续执行体检…');
         return null;
-      })
+      }),
+      resolveCenter(address)
+    ])
       .then(function () {
-        return Yizhu.analyze(address, persona, {
+        checkCancel();
+        return Yizhu.analyze(address, $('persona').value, {
           useCache: true,
+          center: pendingCenter,
           onProgress: function (stage, payload) {
-            if (stage === 'geocoded') {
+            checkCancel(); // 协作式取消：在下一阶段回调处中断 Promise 链
+            if (stage === 'cache-hit') {
+              setProgress(100, '命中缓存');
+              setStatus('命中 24 小时缓存，直接复用上次探测结果');
+            } else if (stage === 'geocoded') {
+              setProgress(5, '已定位，开始 12 方位探测');
               setStatus('已定位：' + payload.formatted + '，开始 12 方位并发探测…');
             } else if (stage === 'probe') {
+              if (payload.approx) approxDetected = true;
+              $('progressBar').className = approxDetected ? 'progress-bar approx' : 'progress-bar';
+              var key = payload.azimuth + ':' + payload.attempt;
+              if (!doneProbes[key]) doneProbes[key] = true;
+              var count = Object.keys(doneProbes).length;
+              var total = approxDetected ? 12 : 48;
+              setProgress(5 + 75 * Math.min(1, count / total),
+                '12 方位步行探测（' + count + ' / ' + total + '）');
               setStatus('方位 ' + payload.azimuth + '° 第 ' + payload.attempt + ' 次探测：' +
                 (payload.ok ? Math.round(payload.distance) + ' 米 → ' + Math.round(payload.duration) + ' 秒'
                   : '失败（' + payload.message + '）'));
             } else if (stage === 'footprint') {
+              setProgress(86, '等时圈完成，统计五类设施');
               setStatus('等时圈完成（降级 ' + payload.degradedCount + ' 个方位），正在统计五类设施…');
-            } else if (stage === 'cache-hit') {
-              setStatus('命中 24 小时缓存，直接复用上次探测结果');
             }
           }
         });
       })
       .then(function (result) {
+        checkCancel();
         lastResult = result;
         render(result);
         renderScores(result);
+        setProgress(100, '体检完成');
         setStatus('体检完成。');
-        runAI(result, persona);
+        runAI(result, $('persona').value);
       })
       .catch(function (err) {
-        setStatus('体检失败：' + err.message, true);
+        hideProgress();
+        if (err && err.message === CANCEL_SENTINEL) {
+          setStatus('已取消体检。');
+          $('dimList').innerHTML = '<div class="dim-empty">已取消，尚未体检</div>';
+          $('dimTable').querySelector('tbody').innerHTML =
+            '<tr><td colspan="8" class="dim-empty">已取消，尚未体检</td></tr>';
+        } else {
+          var msg = err && err.message ? err.message : String(err);
+          var addrBad = /地理编码|无结果/.test(msg);
+          setStatus((addrBad ? '地址无法识别，请从下拉选择或检查后重试：' : '体检失败：') + msg, true);
+          if (addrBad) { $('address').focus(); $('address').select(); }
+          $('dimList').innerHTML = '<div class="dim-empty">体检失败，尚未生成结果</div>';
+          $('dimTable').querySelector('tbody').innerHTML =
+            '<tr><td colspan="8" class="dim-empty">体检失败，尚未生成结果</td></tr>';
+        }
       })
-      .then(function () { $('run').disabled = false; });
+      .then(function () { setRunning(false); });
   }
 
+  /* ——— P2：地址联想（高德输入提示）与定位 ——— */
+  var addrEl = $('address');
+  var tipsEl = $('tipsList');
+
+  function hideTips() {
+    tipsEl.hidden = true;
+    tipsEl.innerHTML = '';
+    tipsData = [];
+    tipIndex = -1;
+    addrEl.setAttribute('aria-expanded', 'false');
+  }
+
+  function showTipsLoading() {
+    tipsData = [];
+    tipIndex = -1;
+    tipsEl.innerHTML = '<li class="tips-item locating">正在检索地址…</li>';
+    tipsEl.hidden = false;
+    addrEl.setAttribute('aria-expanded', 'true');
+  }
+
+  function tipLabel(t) {
+    return { main: t.name || '', sub: [t.district, t.address].filter(Boolean).join('') };
+  }
+
+  function renderTips(list) {
+    tipsData = list;
+    tipIndex = -1;
+    tipsEl.innerHTML = '';
+    if (!list.length) { hideTips(); return; }
+    list.forEach(function (t, i) {
+      var lb = tipLabel(t);
+      var li = document.createElement('li');
+      li.className = 'tips-item';
+      li.setAttribute('role', 'option');
+      li.innerHTML = '<b>' + esc(lb.main) + '</b>' + (lb.sub ? '<span>' + esc(lb.sub) + '</span>' : '');
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); pickTip(i); });
+      tipsEl.appendChild(li);
+    });
+    tipsEl.hidden = false;
+    addrEl.setAttribute('aria-expanded', 'true');
+  }
+
+  function pickTip(i) {
+    var t = tipsData[i];
+    if (!t) return;
+    var xy = String(t.location || '').split(',');
+    var lb = tipLabel(t);
+    var display = [t.district, lb.main, t.address].filter(Boolean).join('');
+    addrEl.value = display;
+    pendingCenter = (xy.length === 2 && !isNaN(Number(xy[0])) && !isNaN(Number(xy[1])))
+      ? { lng: Number(xy[0]), lat: Number(xy[1]), formatted: display, level: '' }
+      : null;
+    $('addrClear').hidden = false;
+    autoRunNow('已选择：' + display);
+  }
+
+  /** 地址确认后直接开始体检；关闭「地址确定即体检」时退回手动触发 */
+  function autoRunNow(reason) {
+    clearTimeout(tipTimer);
+    clearTimeout(verifyTimer);
+    hideTips();
+    if (!$('autoRun').checked) {
+      setStatus(reason + '，点击「开始体检」即可。');
+      return;
+    }
+    if (running) return setStatus('正在体检中，请等待本轮结束。');
+    setStatus(reason + '，自动开始体检…');
+    run();
+  }
+
+  /** 手输完整地址且联想无候选时，停顿后校验地址；确认有效即自动体检 */
+  function verifyAndRun() {
+    var kw = addrEl.value.trim();
+    if (!$('autoRun').checked || running || pendingCenter || kw.length < 2 || !tipsEl.hidden) return;
+    var mySeq = ++verifySeq;
+    Yizhu.geocode(kw).then(function (center) {
+      if (mySeq !== verifySeq || addrEl.value.trim() !== kw || running) return;
+      pendingCenter = center;
+      if (center.formatted) { addrEl.value = center.formatted; $('addrClear').hidden = false; }
+      autoRunNow('地址已校验：' + center.formatted);
+    }).catch(function () {
+      if (mySeq === verifySeq && addrEl.value.trim() === kw) {
+        setStatus('地址无法识别，请从联想列表选择或补充门牌号。', true);
+      }
+    });
+  }
+
+  function queryTips() {
+    var kw = addrEl.value.trim();
+    if (kw.length < 2) { hideTips(); return; }
+    var mySeq = ++tipSeq;
+    showTipsLoading();
+    Yizhu.inputTips(kw).then(function (json) {
+      if (mySeq !== tipSeq) return;
+      if (json.status !== '1' || !json.tips) { hideTips(); return; }
+      var list = json.tips.filter(function (t) {
+        return t && typeof t.location === 'string' && t.location.indexOf(',') > 0;
+      }).slice(0, 8);
+      renderTips(list);
+    }).catch(function () {
+      if (mySeq === tipSeq) hideTips();
+    });
+  }
+
+  function highlightTip(next) {
+    var items = tipsEl.querySelectorAll('.tips-item');
+    if (!items.length) return;
+    tipIndex = (next + items.length) % items.length;
+    for (var i = 0; i < items.length; i++) {
+      items[i].className = 'tips-item' + (i === tipIndex ? ' active' : '');
+    }
+    if (items[tipIndex].scrollIntoView) items[tipIndex].scrollIntoView({ block: 'nearest' });
+  }
+
+  addrEl.addEventListener('input', function () {
+    pendingCenter = null;
+    ++verifySeq;
+    $('addrClear').hidden = !addrEl.value;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(queryTips, 260);
+    clearTimeout(verifyTimer);
+    verifyTimer = setTimeout(verifyAndRun, 1100);
+  });
+  addrEl.addEventListener('keydown', function (e) {
+    if (!tipsEl.hidden && tipsData.length) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); highlightTip(tipIndex + 1); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); highlightTip(tipIndex - 1); return; }
+      if (e.key === 'Escape') { hideTips(); return; }
+      if (e.key === 'Enter' && tipIndex >= 0) { e.preventDefault(); pickTip(tipIndex); return; }
+    }
+    if (e.key === 'Enter') run();
+  });
+  addrEl.addEventListener('blur', function () { setTimeout(hideTips, 150); });
+  $('addrClear').addEventListener('click', function () {
+    addrEl.value = '';
+    pendingCenter = null;
+    ++verifySeq;
+    clearTimeout(verifyTimer);
+    $('addrClear').hidden = true;
+    hideTips();
+    addrEl.focus();
+    setStatus('请输入候选住址或从「定位」获取当前位置。');
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.addr-wrap')) hideTips();
+  });
+  $('addrClear').hidden = !addrEl.value;
+
+  /* 定位：优先高德 Geolocation（GCJ-02），失败降级浏览器定位 + WGS84→GCJ-02 转换 */
+  function wgs84ToGcj02(lng, lat) {
+    var a = 6378245.0, ee = 0.00669342162296594323;
+    function outOfChina(x, y) { return x < 72.004 || x > 137.8347 || y < 0.8293 || y > 55.8271; }
+    function transLat(x, y) {
+      var ret = -100 + 2*x + 3*y + 0.2*y*y + 0.1*x*y + 0.2*Math.sqrt(Math.abs(x));
+      ret += (20*Math.sin(6*x*Math.PI) + 20*Math.sin(2*x*Math.PI)) * 2/3;
+      ret += (20*Math.sin(y*Math.PI) + 40*Math.sin(y/3*Math.PI)) * 2/3;
+      ret += (160*Math.sin(y/12*Math.PI) + 320*Math.sin(y*Math.PI/30)) * 2/3;
+      return ret;
+    }
+    function transLng(x, y) {
+      var ret = 300 + x + 2*y + 0.1*x*x + 0.1*x*y + 0.1*Math.sqrt(Math.abs(x));
+      ret += (20*Math.sin(6*x*Math.PI) + 20*Math.sin(2*x*Math.PI)) * 2/3;
+      ret += (20*Math.sin(x*Math.PI) + 40*Math.sin(x/3*Math.PI)) * 2/3;
+      ret += (150*Math.sin(x/12*Math.PI) + 300*Math.sin(x/30*Math.PI)) * 2/3;
+      return ret;
+    }
+    if (outOfChina(lng, lat)) return { lng: lng, lat: lat };
+    var dLat = transLat(lng - 105, lat - 35), dLng = transLng(lng - 105, lat - 35);
+    var radLat = lat / 180 * Math.PI, magic = Math.sin(radLat);
+    magic = 1 - ee * magic * magic;
+    var sqrtMagic = Math.sqrt(magic);
+    return {
+      lng: lng + (dLng * 180) / ((a / sqrtMagic) * Math.cos(radLat) * Math.PI),
+      lat: lat + (dLat * 180) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI)
+    };
+  }
+
+  function applyLocated(lng, lat) {
+    lng = Number(lng); lat = Number(lat);
+    hideTips();
+    $('locate').classList.remove('loading');
+    $('locate').disabled = false;
+    Yizhu.regeo(lng, lat).then(function (json) {
+      if (json.status !== '1' || !json.regeocode) throw new Error('逆地理编码无结果');
+      var addr = json.regeocode.formatted_address || (lng.toFixed(6) + ',' + lat.toFixed(6));
+      addrEl.value = addr;
+      pendingCenter = { lng: lng, lat: lat, formatted: addr, level: '' };
+      $('addrClear').hidden = false;
+      autoRunNow('已定位到：' + addr);
+    }).catch(function (err) {
+      addrEl.value = lng.toFixed(6) + ',' + lat.toFixed(6);
+      pendingCenter = { lng: lng, lat: lat, formatted: addrEl.value, level: '' };
+      $('addrClear').hidden = false;
+      autoRunNow('已获取坐标，但地址反查失败（' + err.message + '）');
+    });
+  }
+
+  function browserLocate() {
+    if (!navigator.geolocation) {
+      $('locate').classList.remove('loading');
+      $('locate').disabled = false;
+      setStatus('当前浏览器不支持定位，请手动输入地址。', true);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var p = wgs84ToGcj02(pos.coords.longitude, pos.coords.latitude);
+      applyLocated(p.lng, p.lat);
+    }, function (err) {
+      $('locate').classList.remove('loading');
+      $('locate').disabled = false;
+      var msg = err.code === 1 ? '定位权限被拒绝，请在浏览器设置中允许后重试'
+        : (err.code === 3 ? '定位超时，请重试或手动输入地址' : '定位失败：' + err.message);
+      setStatus(msg, true);
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  }
+
+  $('locate').addEventListener('click', function () {
+    $('locate').classList.add('loading');
+    $('locate').disabled = true;
+    setStatus('正在获取当前位置…');
+    function tryAMap() {
+      var AMap = window.AMap;
+      if (AMap && AMap.Geolocation) {
+        try {
+          var geo = new AMap.Geolocation({ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+          geo.getCurrentPosition(function (status, result) {
+            if (status === 'complete' && result.position) applyLocated(result.position.lng, result.position.lat);
+            else browserLocate();
+          });
+          return;
+        } catch (e) {}
+      }
+      browserLocate();
+    }
+    if (window.AMap) tryAMap();
+    else initMap().then(tryAMap).catch(browserLocate);
+  });
+
+  $('autoRun').addEventListener('change', function () {
+    setStatus(this.checked ? '已开启「地址确定即体检」。' : '已关闭自动体检，地址确定后需手动点「开始体检」。');
+  });
+
   $('run').addEventListener('click', run);
-  $('address').addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
+  $('cancel').addEventListener('click', function () {
+    if (!running) return;
+    cancelRequested = true;
+    aiSeq++;
+    $('cancel').disabled = true;
+    setStatus('正在取消…');
+  });
 
   // 切换画像：不重新请求，直接复用已测量的单维得分
   $('persona').addEventListener('change', function () {
     if (!lastResult) return;
-    Yizhu.rescore(lastResult, this.value);
+    var persona = this.value;
+    Yizhu.rescore(lastResult, persona);
     renderScores(lastResult);
     setStatus('已切换画像，评分基于同一份测量数据重算。');
-    aiSeq++;
-    $('aiContent').innerHTML = '';
-    aiStatus('画像已切换，评分权重已变化。点击「重新体检」可让 AI 按新画像重新诊断。');
+    // P2：自动按新画像重跑 AI 诊断，无需用户再点一次体检；runAI 内部有 aiSeq 防竞态
+    runAI(lastResult, persona);
+  });
+
+  $('fitView').addEventListener('click', function () {
+    pinnedInfo = false;
+    if (infoWin) { try { infoWin.close(); } catch (e) {} }
+    if (fitMapView) fitMapView();
   });
 
   $('clear').addEventListener('click', function () {
